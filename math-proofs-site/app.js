@@ -1539,17 +1539,33 @@ function updateKpiCounts() {
   const total = state.items.length;
   const recent = state.items.filter((i) => i.era === '2025-2026近期').length;
   const official = state.items.filter((i) => i.source_type === '官方').length;
+  const thirdParty = total - official;
   const starter = state.items.filter((i) => i._isStarter).length;
+  const accessedDates = state.items
+    .map((i) => extractSortableDate(i.accessed_date_cst))
+    .filter((d) => d !== '0000-00-00')
+    .sort();
+  const latestAccessed = accessedDates.length > 0 ? accessedDates[accessedDates.length - 1] : '';
 
   const setTxt = (id, v) => {
     const n = document.getElementById(id);
     if (n) n.textContent = String(v);
   };
   setTxt('nav-total-count', total);
+  setTxt('hero-total-pill', `${total} 项一手公开原材料`);
+  if (latestAccessed) {
+    setTxt('hero-latest-date', `最新查阅日：${latestAccessed} (UTC+8)`);
+  }
   setTxt('kpi-total', total);
   setTxt('kpi-recent', recent);
   setTxt('kpi-official', official);
+  setTxt('kpi-official-note', `其余 ${thirdParty} 项为第三方生态/基准`);
   setTxt('kpi-starter', starter);
+  setTxt('starter-toggle-label', `仅看推荐首取（${starter} 项）`);
+  setTxt(
+    'footer-summary',
+    `共 ${total} 项一手公开条目 · 最新核验查阅日：${latestAccessed || '—'} (UTC+8) · 具体许可与引用规范以各一手仓库声明为准`
+  );
 }
 
 async function init() {

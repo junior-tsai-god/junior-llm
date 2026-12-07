@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>前沿实验室数学证明原材料库（2021–2026）</title>
-  <meta name="description" content="覆盖 OpenAI、Anthropic / Claude、Google DeepMind 及代表性团队的 32 项一手公开数学证明原材料索引，支持多维检索筛选、具体路径浏览、CSV 下载与完整取用指南。" />
+  <meta name="description" content="覆盖 OpenAI、Anthropic / Claude、Google DeepMind 及代表性团队的 49 项一手公开数学证明原材料索引，支持多维检索筛选、具体路径浏览、CSV 下载与完整取用指南。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Cpath d='M20 16v32M20 32h26' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -26,7 +26,7 @@
       <nav class="main-nav" aria-label="主导航">
         <button type="button" class="nav-tab is-active" data-view="catalog" id="tab-catalog" aria-controls="view-catalog" aria-selected="true">
           原材料目录
-          <span class="nav-count" id="nav-total-count">32</span>
+          <span class="nav-count" id="nav-total-count">49</span>
         </button>
         <button type="button" class="nav-tab" data-view="guide" id="tab-guide" aria-controls="view-guide" aria-selected="false">
           取用指南与样本
@@ -53,8 +53,8 @@
         <div class="hero-top">
           <div class="hero-copy">
             <div class="hero-meta-row">
-              <span class="meta-pill meta-pill-accent">查阅核验日：2026-12-04 (UTC+8)</span>
-              <span class="meta-pill">32 项一手公开原材料</span>
+              <span class="meta-pill meta-pill-accent" id="hero-latest-date">最新查阅日：2026-12-07 (UTC+8)</span>
+              <span class="meta-pill" id="hero-total-pill">49 项一手公开原材料</span>
             </div>
             <h1 id="catalog-heading" class="hero-title">前沿实验室数学证明原材料包</h1>
             <p class="hero-desc">
@@ -64,7 +64,7 @@
           </div>
           <div class="hero-cta">
             <button type="button" class="btn btn-primary" id="hero-open-guide">
-              阅读取用指南与 5 组样本
+              阅读取用指南与 6 组样本
             </button>
             <a class="btn btn-secondary" href="./data/sources.csv" download="math-proofs-sources.csv">
               下载原始 sources.csv
@@ -75,22 +75,22 @@
         <div class="kpi-grid" aria-label="统计概览（点击可快速筛选）">
           <button type="button" class="kpi-card" data-quick-filter="all">
             <span class="kpi-label">全部收录条目</span>
-            <span class="kpi-value" id="kpi-total">32</span>
+            <span class="kpi-value" id="kpi-total">49</span>
             <span class="kpi-note">覆盖 4 大机构分组</span>
           </button>
           <button type="button" class="kpi-card" data-quick-filter="recent">
             <span class="kpi-label">2025–2026 近期</span>
-            <span class="kpi-value" id="kpi-recent">25</span>
+            <span class="kpi-value" id="kpi-recent">41</span>
             <span class="kpi-note">近期前沿成果优先</span>
           </button>
           <button type="button" class="kpi-card" data-quick-filter="official">
             <span class="kpi-label">官方一手发布</span>
-            <span class="kpi-value" id="kpi-official">25</span>
-            <span class="kpi-note">其余 7 项为第三方生态/基准</span>
+            <span class="kpi-value" id="kpi-official">36</span>
+            <span class="kpi-note" id="kpi-official-note">其余 13 项为第三方生态/基准</span>
           </button>
           <button type="button" class="kpi-card kpi-card-highlight" data-quick-filter="starter">
             <span class="kpi-label">推荐首取核心</span>
-            <span class="kpi-value" id="kpi-starter">8</span>
+            <span class="kpi-value" id="kpi-starter">12</span>
             <span class="kpi-note">点击仅看 Quick-Start 清单</span>
           </button>
         </div>
@@ -158,7 +158,7 @@
             <span class="filter-label">快速限定</span>
             <label class="toggle-chip" for="filter-starter-only">
               <input type="checkbox" id="filter-starter-only" />
-              <span class="toggle-chip-text">仅看推荐首取（8 项）</span>
+              <span class="toggle-chip-text" id="starter-toggle-label">仅看推荐首取（12 项）</span>
             </label>
           </div>
         </div>
@@ -173,7 +173,7 @@
 
         <div class="results-bar">
           <div class="results-summary-wrap">
-            <div class="results-count" id="results-count" aria-live="polite">正在加载 32 项原材料…</div>
+            <div class="results-count" id="results-count" aria-live="polite">正在加载原材料数据…</div>
             <div class="active-filters" id="active-filters"></div>
           </div>
           <div class="results-actions">
@@ -236,7 +236,7 @@
     <div class="container footer-inner">
       <div class="footer-info">
         <strong>前沿实验室数学证明原材料库（2021–2026）</strong>
-        <span>共 32 项一手公开条目 · 统一核验查阅日：2026-12-04 (UTC+8) · 具体许可与引用规范以各一手仓库声明为准</span>
+        <span id="footer-summary">共 49 项一手公开条目 · 最新核验查阅日：2026-12-07 (UTC+8) · 具体许可与引用规范以各一手仓库声明为准</span>
       </div>
       <div class="footer-links">
         <a href="./data/sources.csv" download="math-proofs-sources.csv">下载 sources.csv</a>
