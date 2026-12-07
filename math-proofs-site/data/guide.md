@@ -1,23 +1,24 @@
 # 前沿实验室数学证明原材料包（2021–2026，近期优先）
 
-> **最新核查日期（`accessed_date_cst`）**：2026-12-07（UTC+8；首轮 34 项核查于 `2026-12-04`，本轮系统查漏新增 15 项核查于 `2026-12-07`，以下所有日期均已统一换算为东八区日期）  
-> **日期口径说明**：本报告与 `sources.csv` 严格区分三个时间字段——**发布/建仓日（`published_date`）**指 GitHub 仓库创建日或官方首次发布日；**最新提交/更新日（`latest_commit_date`）**指 GitHub 仓库最近一次推送日（无 Git 仓库的静态发布件明确标注“不适用”及官方修订说明）；**本次查阅日（`accessed_date_cst`）**如实记录该条目的实际人工/API 核验日期（`2026-12-04` 或 `2026-12-07`）。  
-> **覆盖范围**：共逐项核验 **49** 项一手公开原材料（2025–2026 近期条目 **41** 项 + 2021–2024 早期里程碑公开代码/语料 **8** 项），覆盖 **OpenAI（8）**、**Anthropic / Claude（7）**、**Google DeepMind（8）** 及 **其他代表性团队（26）**。  
+> **入选门槛（源码过滤口径）**：本原材料包**仅收录实际提供公开源代码的数据来源**（包括 `.lean` 可机检证明脚本、`.lean`/`.thy`/`.v`/`.mm` 形式化题面源码，或 `.py`/`.sh` 等证明代理、校验器、构造程序与评测 harness 源码）；已严格剔除纯自然语言 PDF/TXT 公告、仅含自然语言日志与评审归档而无主体源码的基准，以及仅公开模型权重文件（safetensors/config）但未公开对应训练/推理/证明源代码仓库的条目（详见文末剔除清单）。  
+> **最新核查日期（`accessed_date_cst`）**：2026-12-07（UTC+8；首轮核查 `2026-12-04`，补录与源码核验更新于 `2026-12-07`，以下所有日期均已统一换算为东八区日期）  
+> **日期口径说明**：本报告与 `sources.csv` 严格区分三个时间字段——**发布/建仓日（`published_date`）**指 GitHub 仓库创建日或官方首次发布日；**最新提交/更新日（`latest_commit_date`）**指 GitHub 仓库最近一次推送日；**本次查阅日（`accessed_date_cst`）**如实记录该条目的实际人工/API 核验日期（`2026-12-04` 或 `2026-12-07`）。  
+> **覆盖范围**：共逐项核验并保留 **44** 项含公开源代码的一手原材料（2025–2026 近期条目 **36** 项 + 2021–2024 早期里程碑公开代码/语料 **8** 项），覆盖 **OpenAI（6）**、**Anthropic / Claude（7）**、**Google DeepMind（7）** 及 **其他代表性团队（24）**。  
 > **配套交付**：机器可读索引见 [`data/sources.csv`](./data/sources.csv)（与本文条目 ID、三类日期、分类、路径及许可完全同步）。
 
 ---
 
 ## 一、筛选维度与材料分类口径
 
-为避免将纯自然语言证明 PDF/文本、仅含 `sorry` 占位的形式化题面以及真正可由证明助手内核校验的形式证明混为一谈，本原材料包采用四个正交维度与 **7 项互斥语义的材料类型标签**：
+为避免将纯自然语言证明文本、仅含 `sorry` 占位的形式化题面以及真正可由证明助手内核校验的形式证明混为一谈，本原材料包在“全部包含公开源代码”的基础上，采用四个正交维度与 **7 项互斥语义的材料类型标签**：
 
-| 维度 | 取值枚举与定义 | 统计分布（共 49 项） |
+| 维度 | 取值枚举与定义 | 统计分布（共 44 项） |
 |---|---|---|
-| **所属机构分组 (`org_group`)** | `OpenAI` / `Anthropic / Claude` / `Google DeepMind` / `其他代表性团队` | 8 / 7 / 8 / 26 |
-| **来源属性 (`source_type`)** | `官方` / `第三方` | 36 / 13 |
-| **表达模态 (`modality`)** | `形式化` / `自然语言` / `混合` | 34 / 7 / 8 |
-| **时期分组 (`era`)** | `2025-2026近期` / `早期里程碑(2021-2024)` | 41 / 8 |
-| **材料类型 (`artifact_types`，可多选)** | `可机检证明脚本`（Lean 4 等可机检完整证明）/ `自然语言证明文本`（PDF/TeX/TXT/JSONL 证明与模型输出）/ `形式化题面(含sorry)`（仅含陈述与 `sorry` 占位，不含完整证明集）/ `题库`（题目与标注语料）/ `代码`（求解器、Agent 底座、验证服务、Python 构造程序）/ `权重`（可下载模型参数）/ `评测`（评测框架、评分集、Comparator/SafeVerify 核验配置） | 评测 23、可机检证明脚本 21、形式化题面(含sorry) 21、代码 21、题库 18、自然语言证明文本 11、权重 8 |
+| **所属机构分组 (`org_group`)** | `OpenAI` / `Anthropic / Claude` / `Google DeepMind` / `其他代表性团队` | 6 / 7 / 7 / 24 |
+| **来源属性 (`source_type`)** | `官方` / `第三方` | 32 / 12 |
+| **表达模态 (`modality`)** | `形式化` / `自然语言` / `混合` | 33 / 3 / 8 |
+| **时期分组 (`era`)** | `2025-2026近期` / `早期里程碑(2021-2024)` | 36 / 8 |
+| **材料类型 (`artifact_types`，可多选)** | `可机检证明脚本`（Lean 4 等可机检完整证明）/ `自然语言证明文本`（随源码仓附带的 PDF/TeX/JSONL 证明输出）/ `形式化题面(含sorry)`（仅含陈述与 `sorry` 占位，不含完整证明集）/ `题库`（题目与标注语料）/ `代码`（求解器、Agent 底座、验证服务、Python 构造与评测脚本）/ `权重`（可下载模型参数）/ `评测`（评测框架、评分集、Comparator/SafeVerify 核验配置） | 评测 22、可机检证明脚本 21、形式化题面(含sorry) 21、代码 21、题库 17、自然语言证明文本 7、权重 7 |
 
 ### 2025–2026 关键观察（基于一手公开产物）
 
@@ -27,7 +28,7 @@
 
 ---
 
-## 二、最值得先取用的 12 项核心原材料（Quick-Start 清单）
+## 二、最值得先取用的 11 项核心原材料（Quick-Start 清单）
 
 | 优先级 | ID | 机构 | 官方/第三方 | 模态 | 材料类型 | 发布/建仓日 | 最新提交/更新日 (UTC+8) | 许可 | 推荐首取理由 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -38,25 +39,22 @@
 | 5 | `gdm-superhuman` | Google DeepMind | 官方 | 混合 | 题库;形式化题面(含sorry);可机检证明脚本;自然语言证明文本;评测 | 2025-10-30 | 2026-12-03 | Apache-2.0 / CC-BY-4.0 | 同时汇总 **IMO-Bench**（题库、评分集与 Lean 4.27 形式化题面）、**LEAP** 可机检 Lean 4 证明（`leap/solutions/`）及 **Aletheia** 自然语言研究证明（`aletheia/`）。 |
 | 6 | `gdm-formal-conjectures` | Google DeepMind | 官方 | 形式化 | 形式化题面(含sorry);题库;代码;评测 | 2025-05-12 | 2026-12-04 | Apache-2.0 | 持续高频维护的 2,615+ 条 Lean 4 形式化陈述库（含 1,029+ 条尚未公开标准解答的开放猜想与冻结评测子集，有助于降低评测污染风险）。 |
 | 7 | `leanfro-comparator-eval` | Lean FRO | 官方 | 形式化 | 代码;评测;形式化题面(含sorry) | 2025-06-06 | 2026-12-05 | Apache-2.0 | 2026 年形式证明审计的底层标准组件：沙箱化裁决器 `comparator`（被 Anthropic、OpenAI、Palomar、GRH 广泛采用）与官方高难形式化评测榜单 `lean-eval`。 |
-| 8 | `mistral-leanstral` | Mistral AI | 官方 | 形式化 | 权重 | 2026-03-16 | 2026-07-02 | Apache-2.0 | 119B 总参 / 6.5B 激活稀疏 MoE 开源专用 Lean 4 证明工程模型权重（256K 上下文，Apache-2.0），据官方博客达 PutnamBench 587/672 与 FATE-H 87%，显存门槛远低于 671B 稠密/巨型 MoE。 |
-| 9 | `axiom-cfsg` | Axiom Math | 官方 | 形式化 | 可机检证明脚本;评测 | 2026-10-27 | 2026-12-02 | Apache-2.0 | 有限单群分类定理（CFSG）的零 `sorry` Lean 4 形式证明仓库（需同步审视其依赖的 `TauCeti` AI 生成群定义库）。 |
-| 10 | `ant-flt` | Anthropic | 官方 | 形式化 | 可机检证明脚本;评测 | 2026-09-04 | 2026-09-24 | Apache-2.0 | Anthropic 公布的费马大定理端到端 Lean 4.33.1 可机检证明（约 1,300 万行 / 29,500 中间定理），经 Lean 内核、Comparator 与 nanoda 三重校验，适合研究大规模形式工程。 |
-| 11 | `ds-math-v2` | DeepSeek | 官方 | 自然语言 | 权重;自然语言证明文本;代码;评测 | 2025-11-27 | 2025-12-01 | Apache-2.0 | 同时开源 685B Apache-2.0 权重与 IMO 2025 / CMO 2024 / Putnam 2024 / IMO-ProofBench 全量自然语言 `outputs/*.jsonl` 的代表性自验证定理证明项目。 |
-| 12 | `axiom-putnam2025` | Axiom Math | 官方 | 形式化 | 可机检证明脚本;评测 | 2025-12-20 | 2026-01-10 | MIT | Putnam 2025 全部 12 题（A1–B6）Lean 4.21.0 可机检证明 + `SafeVerify.lean` 校验器，一行 `lake run verify` 即可核验，MIT 许可易于复用。 |
+| 8 | `axiom-cfsg` | Axiom Math | 官方 | 形式化 | 可机检证明脚本;评测 | 2026-10-27 | 2026-12-02 | Apache-2.0 | 有限单群分类定理（CFSG）的零 `sorry` Lean 4 形式证明仓库（需同步审视其依赖的 `TauCeti` AI 生成群定义库）。 |
+| 9 | `ant-flt` | Anthropic | 官方 | 形式化 | 可机检证明脚本;评测 | 2026-09-04 | 2026-09-24 | Apache-2.0 | Anthropic 公布的费马大定理端到端 Lean 4.33.1 可机检证明（约 1,300 万行 / 29,500 中间定理），经 Lean 内核、Comparator 与 nanoda 三重校验，适合研究大规模形式工程。 |
+| 10 | `ds-math-v2` | DeepSeek | 官方 | 自然语言 | 权重;自然语言证明文本;代码;评测 | 2025-11-27 | 2025-12-01 | Apache-2.0 | 公开 44.6KB Python 自验证评测编排源码（`inference/main.py` 等）、685B Apache-2.0 权重与 IMO 2025 / CMO 2024 / Putnam 2024 / IMO-ProofBench 全量输出。 |
+| 11 | `axiom-putnam2025` | Axiom Math | 官方 | 形式化 | 可机检证明脚本;评测 | 2025-12-20 | 2026-01-10 | MIT | Putnam 2025 全部 12 题（A1–B6）Lean 4.21.0 可机检证明 + `SafeVerify.lean` 校验器，一行 `lake run verify` 即可核验，MIT 许可易于复用。 |
 
 ---
 
 ## 三、分机构逐项核验清单（本次查阅日：`2026-12-04` / 新增项 `2026-12-07` UTC+8）
 
-### 3.1 OpenAI（8 项：近期 5 项 + 早期里程碑 3 项）
+### 3.1 OpenAI（6 项：近期 3 项 + 早期里程碑 3 项；已剔除纯自然语言 PDF/TXT `oai-first-proof` 与 `oai-imo-2025`）
 
 | ID | 名称与一手链接 | 官方/第三方 | 模态 | 材料类型 | 发布/建仓日 | 最新提交/更新日 (UTC+8) | 许可协议 | 关键文件路径 | 可复现边界与注意事项 |
 |---|---|---|---|---|---|---|---|---|---|
 | `oai-math` | [openai/math](https://github.com/openai/math) | 官方 | 混合 | 自然语言证明文本;可机检证明脚本;形式化题面(含sorry);评测 | 2026-10-07 | 2026-11-25 | Apache-2.0 | `CONTENTS.md`, `overview.pdf`, `preprints/`, `reasoning_traces/`, `lean/OAI.lean`, `lean/OAI/`, `lean/formalization.yaml`, `lean/ComparatorChallenges/` | 生成模型为内部未公开模型（平均每题约 3 小时思考算力），无法复现生成过程；约 42% 顶层结果含 Lean 4 可机检证明与 Comparator 挑战题面，其余约 58% 为未形式化自然语言手稿，官方明确界定为原始研究数据，可能含错。 |
 | `oai-ten-proofs` | [openai/ten-proofs](https://github.com/openai/ten-proofs)（[官方博客](https://openai.com/index/ten-advances-in-mathematics/) / [论文 PDF](https://cdn.openai.com/pdf/ten-proofs-oai.pdf)） | 官方 | 形式化 | 可机检证明脚本;形式化题面(含sorry);评测 | 2026-08-06 | 2026-08-06 | Apache-2.0 | `All.lean`, `SpherePacking.lean`, `MetricCodes.lean`, `NonSoficGroup.lean`, `ConnesRigidity.lean`, `Permanent.lean`, `QuantumParallelRepetition.lean`, `GapCVP.lean`, `EhrhartVolumeInequality.lean`, `MulticolorTriangleRamsey.lean`, `CompactnessAndDegeneracy.lean`, `ComparatorChallenges/` | 闭源模型生成；固定 Lean 4.32.0 + Mathlib，可按锁定工具链执行 `lake build` 与 Comparator 校验，但单文件 125KB–5.3MB 编译耗内存，且须人工审计 `ComparatorChallenges/` 陈述与论文语义一致性。 |
-| `oai-first-proof` | [OpenAI First Proof Submissions](https://openai.com/index/first-proof-submissions/)（[完整 PDF](https://cdn.openai.com/pdf/26177a73-3b75-4828-8c91-e8f1cf27aaa0/oai_first_proof.pdf)） | 官方 | 自然语言 | 自然语言证明文本 | 2026-02-14 | 不适用（2026-02-20 官方页修订） | 未声明开源许可 | `oai_first_proof.pdf`（10 题自然语言证明尝试 + Appendix A/B 提示策略） | **纯自然语言 PDF（非可机检脚本）**；内部未发布模型在有限人工引导与 ChatGPT 交互下冲刺产出，非严格受控评测；OpenAI 已据此社区反馈修正 P2 为错误，其余依赖数学家人工评审。 |
-| `oai-imo-2025` | [aw31/openai-imo-2025-proofs](https://github.com/aw31/openai-imo-2025-proofs) | 官方（研究员发布） | 自然语言 | 自然语言证明文本 | 2025-07-18 | 2025-07-18 | 未附 LICENSE | `README.md`, `problem_1.txt` .. `problem_5.txt` | **纯自然语言文本输出**；由研究员 Alexander Wei 个人仓发布，未公开权重与推理框架，无形式化脚本；由 3 位前 IMO 奖牌得主评分 35/42（非 IMO 官方认证），P6 未解，无显式开源许可。 |
-| `oai-prm800k` | [openai/prm800k](https://github.com/openai/prm800k) | 官方 | 自然语言 | 题库;评测;代码 | 2023-04-14 | 2023-06-02 | MIT | `prm800k/data/`, `prm800k/grading/`, `setup.py` | **早期里程碑（已归档）**；80 万条 MATH 步骤级人工标注与评测脚本可直接用于训练或评测自然语言步骤验证器，不含 GPT-4 / PRM 权重。 |
+| `oai-prm800k` | [openai/prm800k](https://github.com/openai/prm800k) | 官方 | 自然语言 | 题库;评测;代码 | 2023-04-14 | 2023-06-02 | MIT | `prm800k/data/`, `prm800k/grading/`, `setup.py` | **早期里程碑（已归档）**；公开 Python 评测与标准化源码（`grader.py`、`math_normalize.py`）及 80 万条 MATH 步骤级人工标注，不含 GPT-4 / PRM 权重。 |
 | `oai-minif2f` | [openai/miniF2F](https://github.com/openai/miniF2F)（[arXiv:2109.00110](https://arxiv.org/abs/2109.00110)） | 官方 | 形式化 | 形式化题面(含sorry);题库;评测 | 2021-05-04 | 2023-08-16 | Apache-2.0 (Lean/Isabelle) / MIT (Metamath) / FreeBSD (HOL Light) | `lean/src/valid.lean`, `lean/src/test.lean`, `isabelle/`, `metamath/`, `hollight/`, `leanpkg.toml` | **早期里程碑（已归档）**；主体为形式化题面（多以 `sorry` 占位，仅附少量示例证明），Lean 部分停留在 Lean 3，且测试集在 2026 年前沿系统已接近饱和，部分题面存在已知瑕疵。 |
 | `oai-gsm8k` | [openai/grade-school-math](https://github.com/openai/grade-school-math) | 官方 | 自然语言 | 题库;代码 | 2021-10-21 | 2024-01-21 | MIT | `grade_school_math/data/`, `grade_school_math/calculator.py`, `grade_school_math/train.py` | **早期里程碑（已归档）**；8.5K 小学算术应用题与验证器基线代码，属算术多步推理而非高等定理证明，现已饱和。 |
 | `oai-plby-lean-proofs` | [plby/lean-proofs](https://github.com/plby/lean-proofs)（Boris Alexeev，OpenAI 研究员个人仓） | 第三方（研究员个人仓） | 形式化 | 可机检证明脚本 | 2025-11-23 | 2026-11-13 | 未附 LICENSE | `src/latest/`, `ErdosProblems/`, `HundredTheorems/`, `Arxiv/`, `BorisBukh/`, `MathOverflow/`, `data/sources.yaml` | 混合收录 ChatGPT/OpenAI 模型与 Harmonic Aristotle 辅助产出的 Erdős 问题及 Wiedijk 100 定理证明（逐题归属见 `data/sources.yaml`）；全量构建耗时数小时且未附开源许可。 |
@@ -79,14 +77,13 @@
 
 ---
 
-### 3.3 Google DeepMind（8 项：近期 6 项 + 早期里程碑 2 项）
+### 3.3 Google DeepMind（7 项：近期 5 项 + 早期里程碑 2 项；已剔除纯自然语言 PDF `gdm-imo-2025-pdf`）
 
 | ID | 名称与一手链接 | 官方/第三方 | 模态 | 材料类型 | 发布/建仓日 | 最新提交/更新日 (UTC+8) | 许可协议 | 关键文件路径 | 可复现边界与注意事项 |
 |---|---|---|---|---|---|---|---|---|---|
 | `gdm-superhuman` | [google-deepmind/superhuman](https://github.com/google-deepmind/superhuman)（[Aletheia arXiv:2602.10177](https://arxiv.org/abs/2602.10177)） | 官方 | 混合 | 题库;形式化题面(含sorry);可机检证明脚本;自然语言证明文本;评测 | 2025-10-30 | 2026-12-03 | Apache-2.0 (代码) / CC-BY-4.0 (数据材料) | `imobench/proofbench_v2.csv`, `imobench/lean_proof_bench_v2.csv`, `imobench/gradingbench.csv`, `imobench/answerbench_v2.csv`, `leap/solutions/`, `aletheia/Aletheia.pdf`, `aletheia/FirstProof/`, `aletheia/Erdos/`, `FutureMath/`, `cohen_lenstra/` | Gemini Deep Think、Aletheia 与 LEAP 模型闭源；仓库内部材料形态分明——`imobench/` 含题库、评分集与 Lean 4.27 形式化题面，`leap/solutions/` 含 Putnam 2025 等可机检 Lean 4 证明（部分研究级 LEAP 定理源码未入仓），`aletheia/` 与 `cohen_lenstra/` 为自然语言证明 TeX/PDF。 |
 | `gdm-formal-conjectures` | [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)（[arXiv:2605.13171](https://arxiv.org/abs/2605.13171)） | 官方 | 形式化 | 形式化题面(含sorry);题库;代码;评测 | 2025-05-12 | 2026-12-04 | Apache-2.0 | `FormalConjectures/ErdosProblems/`, `FormalConjectures/HilbertProblems/`, `FormalConjectures/Millennium/`, `FormalConjectures/Subsets/`, `FormalConjecturesUtil/`, `STATEMENTS.md`, `PROOFS.md` | **主体为形式化题面（含 `sorry`）而非完整证明集**（仅少量引理或简单变体附证明）；含 2,615+ 陈述（1,029+ 尚未公开标准解答的开放猜想，旨在降低数据污染风险），个别陈述可能存在形式化语义偏差，严谨评测应固定 commit 并使用 `Subsets/` 冻结子集。 |
 | `gdm-formal-imo` | [google-deepmind/formal-imo](https://github.com/google-deepmind/formal-imo) | 官方 | 形式化 | 形式化题面(含sorry);题库 | 2025-08-02 | 2026-04-23 | Apache-2.0 | `Imo/`, `lakefile.lean`, `lake-manifest.json`, `lean-toolchain` | **纯形式化题面仓库（不含 AlphaProof 证明或权重）**；部分题面改编自 `miniF2F` 与 `mathlib4/Archive` 且在文件头标注来源。 |
-| `gdm-imo-2025-pdf` | [Gemini Deep Think IMO 2025 Solutions PDF](https://storage.googleapis.com/deepmind-media/gemini/IMO_2025.pdf)（[官方博客](https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/)） | 官方 | 自然语言 | 自然语言证明文本 | 2025-07-21 | 不适用（静态PDF） | 未声明开源许可 | `IMO_2025.pdf`（P1–P5 完整自然语言解答） | **纯自然语言 PDF（非可机检脚本）**；获 IMO 官方协调员评分认证 35/42 金牌，但官方明确说明认证仅针对提交解答本身而不涵盖底层系统；P6 未解。 |
 | `gdm-alphageometry2` | [google-deepmind/alphageometry2](https://github.com/google-deepmind/alphageometry2) | 官方 | 形式化 | 代码;评测 | 2025-05-08 | 2026-01-08 | Apache-2.0 | `ddar.py`, `elimination.py`, `numericals.py`, `parse.py`, `test.py` | 仅开源升级版符号推理引擎（DDAR）与测试样例，不含辅助点神经网络权重与训练管线。 |
 | `gdm-alphageometry` | [google-deepmind/alphageometry](https://github.com/google-deepmind/alphageometry) | 官方 | 形式化 | 代码;题库 | 2023-10-10 | 2026-01-14 | Apache-2.0 | `alphageometry.py`, `dd.py`, `ar.py`, `ddar.py`, `defs.txt`, `rules.txt`, `examples.txt`, `imo_ag_30.txt`, `jgex_ag_231.txt`, `run.sh` | **早期里程碑**；开源符号+神经推理代码、150M 权重下载脚本及几何基准题库，不含 1 亿合成训练数据生成管线。 |
 | `gdm-funsearch` | [google-deepmind/funsearch](https://github.com/google-deepmind/funsearch) | 官方 | 混合 | 代码 | 2023-11-23 | 2024-02-05 | Apache-2.0 | `cap_set/`, `admissible_set/`, `corner_free_set/`, `cyclic_graphs/`, `bin_packing/`, `implementation/` | **早期里程碑**；公开演化搜索骨架与可运行验证的 Python 数学构造程序（属程序化构造代码，非证明助手脚本或自然语言证明），需自接 LLM 采样器与安全沙箱。 |
@@ -94,14 +91,14 @@
 
 ---
 
-### 3.4 其他代表性团队（26 项）
+### 3.4 其他代表性团队（24 项；已剔除无主体源码的 `firstproof-batches` 与纯权重 `mistral-leanstral`）
 
-> **关于 xAI、腾讯与阿里 Qwen 的核查说明（截至 2026-12-07）**：xAI（Grok）在 MathArena、Rabdos Lean Bench 等第三方榜单有公开评测记录，并被第三方客户端 `theoriclabs/leanllm` 接入，但尚未发现 xAI 官方公开的数学证明代码/Lean 证明仓；腾讯 HunyuanProver（2024-12，arXiv:2412.20735）公开了论文与合成数据，2025–2026 未见同等级活跃开源证明新仓；上海人工智能实验室 `InternLM-Math` 与法国 Mistral `Leanstral 1.5` 均已补录如下。
+> **关于 xAI、腾讯与 Mistral 的源码核查说明（截至 2026-12-07）**：xAI（Grok）未见官方公开数学证明源代码仓；腾讯 HunyuanProver 仍停留在 2024-12 论文与合成数据阶段；Mistral `Leanstral-1.5-119B-A6B` 仅在 Hugging Face 公开模型权重与配置（未公开模型训练/推理/证明源码，仅有一个 SafeVerify 分支 `mistralai/LeanstralSafeVerify`），因此按“必须含公开源代码”门槛予以剔除。
 
 | ID | 机构与项目链接 | 官方/第三方 | 模态 | 材料类型 | 发布/建仓日 | 最新提交/更新日 (UTC+8) | 许可协议 | 关键文件路径 | 可复现边界与注意事项 |
 |---|---|---|---|---|---|---|---|---|---|
-| `ds-math-v2` | **DeepSeek** — [DeepSeek-Math-V2](https://github.com/deepseek-ai/DeepSeek-Math-V2) / [HF 权重](https://huggingface.co/deepseek-ai/DeepSeek-Math-V2) | 官方 | 自然语言 | 权重;自然语言证明文本;代码;评测 | 2025-11-27 | 2025-12-01 | Apache-2.0 | `DeepSeekMath_V2.pdf`, `outputs/IMO2025.jsonl`, `outputs/CMO2024.jsonl`, `outputs/Putnam2024.jsonl`, `outputs/IMO-ProofBench-*.jsonl`, `inputs/`, `inference/` | 685B 权重 Apache-2.0 开源，本地推理需多节点 GPU（基于 DeepSeek-V3.2-Exp）；`outputs/*.jsonl` 为自然语言模型证明文本输出（未经形式内核校验），训练数据与 RL 代码未开源。 |
-| `ds-prover-v2` | **DeepSeek** — [DeepSeek-Prover-V2](https://github.com/deepseek-ai/DeepSeek-Prover-V2) / [HF 671B](https://huggingface.co/deepseek-ai/DeepSeek-Prover-V2-671B) / [ProverBench](https://huggingface.co/datasets/deepseek-ai/DeepSeek-ProverBench) | 官方 | 形式化 | 权重;可机检证明脚本;形式化题面(含sorry);题库 | 2025-04-30 | 2025-07-18 | MIT (代码) / DeepSeek Model License (权重) | `DeepSeek_Prover_V2.pdf`, `minif2f-solutions.zip`, `LICENSE-MODEL` | 7B 单卡可跑、671B 需多机；`minif2f-solutions.zip` 为 Lean 4 可机检证明归档，ProverBench（325 题）为形式化题面基准；miniF2F 88.9% 依赖 Pass@8192 及 Lean 4.9 环境。 |
+| `ds-math-v2` | **DeepSeek** — [DeepSeek-Math-V2](https://github.com/deepseek-ai/DeepSeek-Math-V2) / [HF 权重](https://huggingface.co/deepseek-ai/DeepSeek-Math-V2) | 官方 | 自然语言 | 权重;自然语言证明文本;代码;评测 | 2025-11-27 | 2025-12-01 | Apache-2.0 | `inference/main.py`, `inference/generate.py`, `inference/math_templates.py`, `inference/utils.py`, `inference/run.sh`, `outputs/*.jsonl`, `inputs/` | **实测包含约 44.6KB Python 自验证评测编排源码**（实现 `proof_gen`/`proof_verification`/`proof_refine` 多进程流水线）及 685B Apache-2.0 权重；本地模型推理需多节点 GPU 并依赖 DeepSeek-V3.2-Exp，训练数据与 RL 代码未开源。 |
+| `ds-prover-v2` | **DeepSeek** — [DeepSeek-Prover-V2](https://github.com/deepseek-ai/DeepSeek-Prover-V2) / [HF 671B](https://huggingface.co/deepseek-ai/DeepSeek-Prover-V2-671B) / [ProverBench](https://huggingface.co/datasets/deepseek-ai/DeepSeek-ProverBench) | 官方 | 形式化 | 权重;可机检证明脚本;形式化题面(含sorry);题库 | 2025-04-30 | 2025-07-18 | MIT (代码) / DeepSeek Model License (权重) | `DeepSeek_Prover_V2.pdf`, `minif2f-solutions.zip`, `LICENSE-MODEL` | 公开 `minif2f-solutions.zip` 内的 Lean 4 可机检证明源码、HF 上 325 题 `DeepSeek-ProverBench` `.lean` 题面源码及 7B/671B 权重；不含 Python 训练/推理框架源码，miniF2F 88.9% 依赖 Pass@8192 及 Lean 4.9 环境。 |
 | `seed-prover` | **ByteDance Seed** — [ByteDance-Seed/Seed-Prover](https://github.com/ByteDance-Seed/Seed-Prover) | 官方 | 混合 | 可机检证明脚本;自然语言证明文本;形式化题面(含sorry);题库 | 2025-07-16 | 2026-02-13 | Apache-2.0 | `SeedProver/imo2025/`, `SeedProver/MiniF2F.zip`, `SeedProver/miniCTX-v2/`, `SeedProver-1.5/Putnam2025.zip`, `SeedProver-1.5/erdos_1051.lean`, `DeltaProver/` | 模型与 Agent 系统闭源；仓内明确分列 IMO 2025 / Putnam 2025 / Erdős 1051 可机检 Lean 证明、`p1..p5_proof.pdf` 自然语言证明与 `miniCTX-v2/` 形式化题面。 |
 | `harmonic-imo2025` | **Harmonic** — [harmonic-ai/IMO2025](https://github.com/harmonic-ai/IMO2025)（[arXiv:2510.01346](https://arxiv.org/abs/2510.01346)） | 官方 | 形式化 | 可机检证明脚本;形式化题面(含sorry);自然语言证明文本 | 2025-07-23 | 2025-07-30 | 未附 LICENSE | `HarmonicLean.lean`, `HarmonicLean/IMO2025P1.lean`, `IMO2025P2.txt`, `IMO2025P3..P5.lean`, `StatementOnly_IMO2025P1..P6.lean` | Aristotle 闭源；P1/P3/P4/P5 为 Lean 4 可机检证明，P2 为几何引擎文本输出（`.txt`），P6 仅有形式化题面（`StatementOnly_IMO2025P6.lean`）；陈述由 Harmonic 人工翻译，仓库无开源许可。 |
 | `axiom-putnam2025` | **Axiom Math** — [AxiomMath/Putnam2025](https://github.com/AxiomMath/Putnam2025) | 官方 | 形式化 | 可机检证明脚本;评测 | 2025-12-20 | 2026-01-10 | MIT | `Putnam2025/A1/solution.lean` .. `Putnam2025/B6/solution.lean`, `SafeVerify.lean`, `lakefile.lean`, `lean-toolchain` | AxiomProver 闭源；12 题完整 Lean 4.21.0 可机检证明与用于校验声明一致性与公理约束的 `SafeVerify.lean` 以 MIT 开源，可运行 `lake run verify` 本地复核。 |
@@ -109,12 +106,10 @@
 | `goedel-prover-v2` | **Goedel-LM (Princeton/Tsinghua)** — [Goedel-LM/Goedel-Prover-V2](https://github.com/Goedel-LM/Goedel-Prover-V2) / [HF 32B](https://huggingface.co/Goedel-LM/Goedel-Prover-V2-32B) | 官方 | 形式化 | 权重;代码;形式化题面(含sorry);题库 | 2025-07-14 | 2025-08-28 | Apache-2.0 (README/HF 声明) | `src/`, `scripts/pipeline.sh`, `lean_compiler/repl_scheduler.py`, `dataset/`, `goedelv2.yml`, `HF:MathOlympiadBench` | 8B/32B 开源权重单机多卡可本地复现（据作者报告 32B 自纠错在 miniF2F 达 90.4%@32），依赖 Lean 4.9；MathOlympiadBench（360 题）为形式化题面基准；GitHub 根目录缺独立 LICENSE 文件。 |
 | `longcat-prover` | **Meituan LongCat** — [meituan-longcat/LongCat-Flash-Prover](https://github.com/meituan-longcat/LongCat-Flash-Prover) | 官方 | 形式化 | 权重;代码 | 2026-03-20 | 2026-05-09 | MIT | `LongCat_Flash_Prover_Technical_Report.pdf`, `lean4parser/`, `README.md`, `LICENSE` | 560B MoE 开源权重（MIT）需多机显存部署；据技术报告 miniF2F 97.1%@72、PutnamBench 41.5%@220，未完全公开 HisPO RL 训练数据与管线。 |
 | `kimina-prover-server` | **Moonshot AI / Project Numina** — [kimina-lean-server](https://github.com/project-numina/kimina-lean-server) & [Kimina-Prover-Preview](https://github.com/MoonshotAI/Kimina-Prover-Preview) | 官方 | 形式化 | 权重;可机检证明脚本;代码 | 2025-04-14 | 2026-01-11 | MIT (Server) / HF 模型卡许可 | `server/`, `client/`, `Dockerfile`, `compose.yaml`, `minif2f_test_solved.zip`, `kimina_prover_demo/` | `kimina-lean-server` 是社区广泛采用的高并发 Lean 4 验证服务端（Docker 一键启动）；模型权重（72B/7B/1.5B）与 `minif2f_test_solved.zip` 可机检证明包均已公开。 |
-| `firstproof-batches` | **First Proof Consortium** — [1stproof/batch-3](https://github.com/1stproof/batch-3) & [1stproof/batch-1](https://github.com/1stproof/batch-1) | 第三方 | 自然语言 | 题库;自然语言证明文本;评测 | 2026-02-05 | 2026-10-15 | AGPL-3.0 (代码) / DATA-LICENSE & LICENSE-DOCS | `batch-1: First_Proof.tex, author-solutions/, FirstProof-GPT5.2Pro-answers/, FirstProof-Gemini3Pro-answers/`; `batch-3: batch-3-problems/, batch-3-human-solution/, batch-3-AI-solutions/, batch-3-reviews/, batch-3-costs/` | 纯自然语言研究级证明多批次基准（非形式化机检）；打包人类作者证明、多模型原始提交、评审意见与成本记录；代码为 AGPL-3.0 协议。 |
 | `putnambench` | **UT Austin (Trishul Lab)** — [trishullab/PutnamBench](https://github.com/trishullab/PutnamBench)（[榜单](https://trishullab.github.io/PutnamBench/leaderboard)） | 第三方 | 形式化 | 形式化题面(含sorry);题库;评测 | 2024-04-26 | 2026-11-10 | Apache-2.0 (Lean4/Isabelle) / MIT (Coq) | `lean4/src/`, `lean4/lakefile.lean`, `lean4/check_docstrings.lean`, `isabelle/`, `coq/`, `informal/` | **仅含形式化题面（`sorry` 占位，不含解答）** 与非形式化题面，共 1,724 条（672 道 Lean 4）；榜单禁止公开测试集解答以降低污染风险，评测须指明 commit 及 with/no answer 模式。 |
 | `matharena` | **ETH Zurich (SRI)** — [eth-sri/matharena](https://github.com/eth-sri/matharena)（[榜单](https://matharena.ai)） | 第三方 | 混合 | 评测;代码;题库 | 2025-02-12 | 2026-11-09 | MIT | `configs/`, `data/`, `src/`, `leanlean/`, `arxivmath/`, `harness_wrapper/`, `scripts/` | 面向降低数据污染风险的实时竞赛与 ArXivLean 评测框架，代码与配置开源；运行商业模型需自备 API Key，自然语言证明依赖人工评委或校准脚本。 |
 | `leandojo` | **Caltech (LeanDojo)** — [lean-dojo/LeanDojo](https://github.com/lean-dojo/LeanDojo) | 第三方 | 形式化 | 代码;题库 | 2023-06-14 | 2026-01-19 | MIT | `src/`, `scripts/`, `tests/`, `lean-toolchain`, `pyproject.toml` | **早期里程碑（维护至 2026）**；程序化交互与 Lean 4 证明轨迹抽取基础设施，大规模仓库抽取耗费较高 CPU 与本地缓存。 |
 | `meta-minif2f` | **Meta FAIR** — [facebookresearch/miniF2F](https://github.com/facebookresearch/miniF2F) | 第三方 | 混合 | 形式化题面(含sorry);题库;自然语言证明文本 | 2022-10-20 | 2025-01-05 | MIT | `informal/`, `lean/`, `isabelle/`, `metamath/` | **早期里程碑维护版**；包含形式化题面（多以 `sorry` 占位）并补全非形式化题面与自然语言参考解答，适合自动形式化对照实验。 |
-| `mistral-leanstral` | **Mistral AI** — [Leanstral-1.5-119B-A6B](https://huggingface.co/mistralai/Leanstral-1.5-119B-A6B)（[发布博客](https://mistral.ai/news/leanstral-1-5/)） | 官方 | 形式化 | 权重 | 2026-03-16 | 2026-07-02 | Apache-2.0 | `HF:mistralai/Leanstral-1.5-119B-A6B`, `HF:mistralai/Leanstral-2603` | 119B 总参 / 6.5B 激活稀疏 MoE 专用 Lean 4 证明工程权重（256K 上下文，Apache-2.0），据官方博客在 miniF2F 达 100%、PutnamBench 587/672、FATE-H 87%；Labs API 已于 2026-09-29 停用，本地需约 60–238GB 显存配 vLLM 与 `lean-lsp-mcp`，未开源训练数据。 |
 | `axiom-cfsg` | **Axiom Math** — [AxiomMath/CFSG](https://github.com/AxiomMath/CFSG)（[主页](https://cfsg.axiommath.ai/)） | 官方 | 形式化 | 可机检证明脚本;评测 | 2026-10-27 | 2026-12-02 | Apache-2.0 | `CFSG.lean`, `CFSG/`, `Certificates/`, `Comparator/`, `comparator.json`, `formalization.yaml` | 有限单群分类定理（CFSG）零 `sorry` Lean 4 证明（仅用三大标准公理，无 `native_decide`，编译约 24 小时内）；**关键审计边界**：目标陈述 `ClassificationStatement` 依赖 AI 生成的 `TauCeti` 群定义库（含散在单群，导入超 25 万行代码），相关定义尚未经人类专家逐行审核。 |
 | `axiom-imo2026` | **Axiom Math** — [AxiomMath/IMO2026](https://github.com/AxiomMath/IMO2026) | 官方 | 形式化 | 可机检证明脚本;形式化题面(含sorry);评测 | 2026-07-17 | 2026-07-18 | MIT | `IMO2026/Q1..Q6/problem.lean`, `IMO2026/Q1..Q6/solution.lean`, `verify.py`, `formalization.yaml` | AxiomProver 闭源；公开上海 IMO 2026 全部 6 题 Lean 4 形式陈述与证明（自报 42/42，无 IMO 官方认证）；**关键边界**：`problem.lean` 题面亦由 AxiomProver 自动形式化生成，读者须自行核验陈述与赛题语义一致性。 |
 | `axiom-stacks-erh` | **Axiom Math** — [AxiomMath/Stacks](https://github.com/AxiomMath/Stacks) & [erh-totally-real](https://github.com/AxiomMath/erh-totally-real) & [axiom-lean-engine](https://github.com/AxiomMath/axiom-lean-engine) | 官方 | 形式化 | 可机检证明脚本;代码 | 2026-11-04 | 2026-12-05 | Apache-2.0 / MIT | `StacksCore/`, `StacksFrontier/`, `erh-totally-real:main.lean,external.lean`, `axiom-lean-engine:axle/` | `Stacks` 形式化 Stacks Project（并衍生 `Mordell` 法尔廷斯定理）；`erh-totally-real` 给出全实域 Dedekind ζ 函数广义黎曼猜想的**条件形式证明**（以 3 项已发表定理作为 `external.lean` 中的 `axiom`，非无条件证明）；`axiom-lean-engine` 开源 MIT 许可 Lean 评测工具。 |
@@ -138,8 +133,8 @@
    - **`形式化题面(含sorry)`**：仅含命题陈述与 `sorry` 占位（如 `formal-conjectures`、`formal-imo`、`PutnamBench`、`miniF2F`），用于评测或自动形式化基准，不可误作已证明语料直接入库。
 3. **开源许可分层与缺省条款**：
    - **高自由度商用友好**：`MIT` / `Apache-2.0`（`openai/math`、`openai/ten-proofs`、`anthropics/formal-math`、`anthropics/fermats-last-theorem`、`google-deepmind/formal-conjectures`、`DeepSeek-Math-V2`、`AxiomMath/Putnam2025`、`LongCat-Flash-Prover`、`kimina-lean-server`、`matharena`）。
-   - **强传染或混合条款**：`1stproof/batch-1..3` 代码采用 `AGPL-3.0`，数据/文档另受 `DATA-LICENSE.md` 约束；`google-deepmind/superhuman` 代码为 Apache-2.0、数据材料为 CC-BY-4.0；`DeepSeek-Prover-V2` 权重受 `LICENSE-MODEL` 约束。
-   - **未附开源许可（谨慎直接再分发）**：`aw31/openai-imo-2025-proofs`、`harmonic-ai/IMO2025`、`prove2me/prove2me_workspace` 及 OpenAI/DeepMind 官方 PDF 附件均未声明开源许可证，默认仅作研究查验与引用。
+   - **强传染或混合条款**：`google-deepmind/superhuman` 代码为 Apache-2.0、数据材料为 CC-BY-4.0；`DeepSeek-Prover-V2` 权重受 `LICENSE-MODEL` 约束。
+   - **未附开源许可（谨慎直接再分发）**：`harmonic-ai/IMO2025`、`prove2me/prove2me_workspace`、`plby/lean-proofs`、`project-numina/numina-lean-agent`、`math-inc/strongpnt` 与 `math-inc/RiemannHypothesisCurves` 根目录均未声明开源许可证，默认仅作研究查验与引用。
 
 ---
 
@@ -254,17 +249,9 @@ end ErdosProblems.MulticolourTriangleRamsey
 
 ---
 
-### 样本 5：IMO 2025 P1 同题双模态对照（OpenAI 自然语言证明文本 vs Harmonic Aristotle 形式化题面）
+### 样本 5：IMO 2025 P1 形式化题面源码与 DeepSeek-Math-V2 自验证编排源码对照
 
-- **自然语言证明文本来源**：`aw31/openai-imo-2025-proofs` — [`problem_1.txt`](https://github.com/aw31/openai-imo-2025-proofs/blob/main/problem_1.txt)（约 11 KB 纯文本原始输出；核心骨架节选）
-  - **命题**：给定整数 $n \ge 3$，求所有非负整数 $k$，使得存在 $n$ 条互异直线覆盖所有满足 $a,b \in \mathbb{Z}_{>0},\, a+b \le n+1$ 的格点，且恰有 $k$ 条“阳光直线”（不平行于 $x$ 轴、$y$ 轴或 $x+y=0$）。
-  - **OpenAI 模型证明骨架**：
-    1. **边界引理（$n \ge 4$）**：三角形 $T_n$ 边界格点集 $B_n$ 共有 $3n-3$ 个点；若 $n$ 条直线中不包含任何一条边线（$y=1$、$x=1$ 或 $x+y=n+1$），由凸性每条直线至多交 $\partial T_n$ 于 2 点，总共至多覆盖 $2n$ 个边界点，而 $n \ge 4$ 时 $3n-3 > 2n$，矛盾。
-    2. **归纳降阶（$n \to n-1$）**：删去必存在的一条边线（非阳光直线），余下点集经恒等或单位平移与 $P_{n-1}$ 双射且保持阳光直线数 $k$ 不变，归纳降至 $n=3$。
-    3. **基础情形（$n=3$）**：逐对枚举 $P_3$ 的 6 个点，证明仅 3 对点决定阳光直线且每条阳光直线至多过 $P_3$ 中 2 点；构造给出 $k \in \{0,1,3\}$，对唯一非阳光直线分 3 点/2 点 6 种情形反证 $k=2$ 不可能。
-    4. **一般构造**：在 $n=3$ 的 $k=0,1,3$ 构造外依次添加斜边线 $x+y=5,\dots,n+1$，得出对一切 $n \ge 3$ 均有 $K_n = \{0,1,3\}$。
-
-- **形式化题面来源**：`harmonic-ai/IMO2025` — [`HarmonicLean/StatementOnly_IMO2025P1.lean`](https://github.com/harmonic-ai/IMO2025/blob/main/HarmonicLean/StatementOnly_IMO2025P1.lean)（对应完整 103 KB 可机检证明见同目录 [`IMO2025P1.lean`](https://github.com/harmonic-ai/IMO2025/blob/main/HarmonicLean/IMO2025P1.lean)）
+- **形式化题面源码来源**：`harmonic-ai/IMO2025` — [`HarmonicLean/StatementOnly_IMO2025P1.lean`](https://github.com/harmonic-ai/IMO2025/blob/main/HarmonicLean/StatementOnly_IMO2025P1.lean)（对应完整 103 KB 可机检证明见同目录 [`IMO2025P1.lean`](https://github.com/harmonic-ai/IMO2025/blob/main/HarmonicLean/IMO2025P1.lean)）
 
 ```lean
 theorem main_theorem (n : ℕ) (hn : n ≥ 3) :
@@ -278,6 +265,17 @@ theorem main_theorem (n : ℕ) (hn : n ≥ 3) :
         l = { v : ℝ × ℝ | a * v.1 + b * v.2 + c = 0 } ∧
         a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b)).card = k) } := by
   sorry
+```
+
+- **自然语言自验证评测源码来源**：`deepseek-ai/DeepSeek-Math-V2` — [`inference/main.py`](https://github.com/deepseek-ai/DeepSeek-Math-V2/blob/main/inference/main.py)（Apache-2.0，多进程证明生成 / 校验 / 精炼编排参数入口）
+
+```python
+parser.add_argument("--proof_pool_dirname", required=True,
+                    help="directory to maintain a pool of generated proofs for each evaluated problem")
+parser.add_argument("--proof_gen_template", type=str, default="proof_generation")
+parser.add_argument("--proof_refine_template", type=str, default="proof_refinement")
+parser.add_argument("--proof_verification_template", type=str, default="proof_verification")
+parser.add_argument("--n_parallel_proof_gen", type=int, default=128)
 ```
 
 ---
@@ -330,4 +328,18 @@ a b c = triangle a b c; h = orthocenter a b c; h1 = foot a b c; h2 = foot b c a;
 
 - **构建 Lean 4 形式化自动证明与审计流水线**：首选 `ant-formal-math`（Palomar + Comparator 分层结构）+ `axiom-putnam2025`（`SafeVerify.lean`）+ `kimina-lean-server`（高并发验证服务）+ `gdm-formal-conjectures`（开放猜想形式化题面基准）。
 - **本地单机或中小算力端到端复现形式证明生成与验证**：首选 `Goedel-Prover-V2`（8B/32B）与 `DeepSeek-Prover-V2-7B` 跑 `PutnamBench` / `DeepSeek-ProverBench` / `MathOlympiadBench`。
-- **研究自然语言长证明与自验证（Generator–Verifier–Reviser）**：首选 `DeepSeek-Math-V2`（开源权重 + 自然语言 `outputs/*.jsonl`）+ `google-deepmind/superhuman`（`IMO-ProofBench` / `IMO-GradingBench` / `aletheia/`）+ `1stproof/batch-1..3`（人类证明与多模型原始输出横向对照）+ `openai/prm800k`（早期步骤级过程监督语料）。
+- **研究自然语言长证明与自验证（Generator–Verifier–Reviser）**：首选 `DeepSeek-Math-V2`（开源 Python 编排源码 + 权重 + `outputs/*.jsonl`）+ `google-deepmind/superhuman`（`IMO-ProofBench` / `IMO-GradingBench` / `leap/solutions/`）+ `openai/prm800k`（早期步骤级过程监督语料与 Python 评分代码）。
+
+---
+
+## 七、按“必须含公开源代码”口径剔除的 5 项记录
+
+为保证清单中每一项均直接提供可检索/可运行/可编译的公开源代码，本轮从原 49 条中剔除以下 5 项：
+
+| 原 ID | 项目名称 | 剔除原因（一手核验依据） |
+|---|---|---|
+| `oai-first-proof` | OpenAI First Proof Submissions | 纯自然语言官网公告与静态 PDF（`oai_first_proof.pdf`），无公开源代码仓库。 |
+| `oai-imo-2025` | `aw31/openai-imo-2025-proofs` | 仓库仅含 `README.md` 与 `problem_1..5.txt` 纯自然语言文本，无任何源码文件。 |
+| `gdm-imo-2025-pdf` | Gemini Deep Think IMO 2025 Solutions | 纯自然语言静态 PDF 附件（`IMO_2025.pdf`），无公开源代码。 |
+| `firstproof-batches` | `1stproof/batch-1` & `batch-3` | 主体为自然语言研究级题面（TeX）、人类与模型自然语言解答（PDF/TeX）、评审意见与原始运行日志归档（`batch-1` 为纯 TeX/PDF，`batch-3` 所含代码为第三方参赛提交/原始日志且不授权），非公开证明源代码项目。 |
+| `mistral-leanstral` | `mistralai/Leanstral-1.5-119B-A6B` | 仅在 Hugging Face 公开模型权重与配置（safetensors/config），未公开 Leanstral 模型训练/推理/证明引擎源代码仓库（托管 API 亦已下线）。 |
