@@ -1,5 +1,7 @@
-const DATA_CSV_URL = './data/sources.csv';
-const GUIDE_MD_URL = './data/guide.md';
+const ASSET_VERSION = '20261208-1';
+const DATA_CSV_URL = `./data/sources.csv?v=${ASSET_VERSION}`;
+const COVERAGE_JSON_URL = `./data/coverage.json?v=${ASSET_VERSION}`;
+const GUIDE_MD_URL = `./data/guide.md?v=${ASSET_VERSION}`;
 
 const ORG_ORDER = [
   'OpenAI',
@@ -18,7 +20,7 @@ const ARTIFACT_ORDER = [
   '评测',
 ];
 
-const CSV_HEADERS = [
+const EXPORT_HEADERS = [
   'id',
   'title',
   'org_group',
@@ -29,24 +31,36 @@ const CSV_HEADERS = [
   'era',
   'published_date',
   'latest_commit_date',
-  'accessed_date_cst',
   'license',
   'primary_url',
   'secondary_url',
-  'key_paths',
-  'reproducibility_boundary',
   'summary',
   'recommended_starter',
+  'crawl_status',
+  'crawled_repos',
+  'total_repos',
+  'missing_repos',
+  'latest_download_date',
+  'archive_size',
+  'max_lag_days',
 ];
+
+const COVERAGE_LABELS = {
+  full: '已入库',
+  partial: '部分入库',
+  missing: '未入库',
+};
 
 const state = {
   items: [],
   itemsById: new Map(),
+  coverage: null,
   guideLoaded: false,
   activeView: 'catalog',
   layout: 'cards',
   filters: {
     query: '',
+    coverage: 'ALL',
     org_group: 'ALL',
     source_type: 'ALL',
     modality: 'ALL',
@@ -120,11 +134,9 @@ function formatLinkLabel(url, fallback) {
     const host = u.hostname.replace(/^www\./, '');
     if (host === 'github.com') {
       const segs = u.pathname.split('/').filter(Boolean);
-      if (segs.length >= 2) return `GitHub: ${segs[0]}/${segs[1]}`;
+      if (segs.length >= 2) return `${segs[0]}/${segs[1]}`;
     }
-    if (host === 'huggingface.co') {
-      return 'Hugging Face';
-    }
+    if (host === 'huggingface.co') return 'Hugging Face';
     if (host === 'arxiv.org') {
       const id = u.pathname.replace(/^\/abs\//, '').replace(/^\/pdf\//, '');
       return `arXiv:${id}`;
@@ -196,28 +208,45 @@ function parseCsv(text) {
       obj._artifacts = obj.artifact_types
         ? obj.artifact_types.split(';').map((s) => s.trim()).filter(Boolean)
         : [];
-      obj._paths = obj.key_paths
-        ? obj.key_paths.split(';').map((s) => s.trim()).filter(Boolean)
-        : [];
       obj._isStarter = obj.recommended_starter === '是';
-      obj._searchText = [
-        obj.id,
-        obj.title,
-        obj.org_group,
-        obj.org_name,
-        obj.source_type,
-        obj.modality,
-        obj.artifact_types,
-        obj.era,
-        obj.license,
-        obj.key_paths,
-        obj.reproducibility_boundary,
-        obj.summary,
-      ]
-        .join(' ')
-        .toLowerCase();
       return obj;
     });
+}
+
+function attachCoverage(items, coverageData) {
+  const map = coverageData?.by_item || {};
+  for (const item of items) {
+    const cov = map[item.id] || {
+      status: 'missing',
+      needs_refresh: false,
+      max_lag_days: 0,
+      total_repos: 0,
+      crawled_repos: 0,
+      missing_repos: [],
+      latest_download_date: '',
+      total_size_human: '',
+      stale_repos: [],
+      repos: [],
+    };
+    item._cov = cov;
+    const repoNames = (cov.repos || []).map((r) => r.repo).join(' ');
+    item._searchText = [
+      item.id,
+      item.title,
+      item.org_group,
+      item.org_name,
+      item.source_type,
+      item.modality,
+      item.artifact_types,
+      item.era,
+      item.license,
+      item.summary,
+      repoNames,
+      COVERAGE_LABELS[cov.status] || '',
+    ]
+      .join(' ')
+      .toLowerCase();
+  }
 }
 
 function escapeCsvCell(val) {
@@ -229,14 +258,25 @@ function escapeCsvCell(val) {
 }
 
 function buildCsv(items) {
-  const lines = [CSV_HEADERS.join(',')];
+  const lines = [EXPORT_HEADERS.join(',')];
   for (const item of items) {
-    lines.push(CSV_HEADERS.map((h) => escapeCsvCell(item[h])).join(','));
+    const cov = item._cov || {};
+    const record = {
+      ...item,
+      crawl_status: COVERAGE_LABELS[cov.status] || '',
+      crawled_repos: cov.crawled_repos ?? 0,
+      total_repos: cov.total_repos ?? 0,
+      missing_repos: (cov.missing_repos || []).join(';'),
+      latest_download_date: cov.latest_download_date || '',
+      archive_size: cov.total_size_human || '',
+      max_lag_days: cov.max_lag_days > 0 ? cov.max_lag_days : 0,
+    };
+    lines.push(EXPORT_HEADERS.map((h) => escapeCsvCell(record[h])).join(','));
   }
   return '\uFEFF' + lines.join('\r\n') + '\r\n';
 }
 
-/* ---------- Date & License helpers ---------- */
+/* ---------- Helpers ---------- */
 
 function extractSortableDate(str, fallback) {
   const m = String(str || '').match(/\d{4}-\d{2}-\d{2}/);
@@ -245,21 +285,17 @@ function extractSortableDate(str, fallback) {
   return fb ? fb[0] : '0000-00-00';
 }
 
-function getLicenseClass(license) {
-  const s = String(license || '');
-  if (/未附|未声明/.test(s)) return 'license-caution';
-  if (/AGPL|DATA-LICENSE|Model License|CC-BY/i.test(s)) return 'license-warn';
-  if (/MIT|Apache-2\.0|FreeBSD/i.test(s)) return 'license-ok';
-  return 'license-caution';
-}
-
 function getModalityClass(modality) {
   if (modality === '形式化') return 'badge-formal';
   if (modality === '自然语言') return 'badge-nl';
   return 'badge-hybrid';
 }
 
-/* ---------- Clipboard & Toast ---------- */
+function getCoverageBadgeClass(status) {
+  if (status === 'full') return 'badge-cov-full';
+  if (status === 'partial') return 'badge-cov-partial';
+  return 'badge-cov-missing';
+}
 
 let toastTimer = null;
 
@@ -296,6 +332,17 @@ async function copyText(text, label) {
 
 /* ---------- Filtering & Sorting ---------- */
 
+function matchesCoverageFilter(item, filterVal) {
+  const cov = item._cov;
+  if (filterVal === 'ALL') return true;
+  if (filterVal === 'full') return cov.status === 'full';
+  if (filterVal === 'partial') return cov.status === 'partial';
+  if (filterVal === 'missing') return cov.status === 'missing';
+  if (filterVal === 'missing_or_partial') return cov.status === 'missing' || cov.status === 'partial';
+  if (filterVal === 'refresh') return Boolean(cov.needs_refresh);
+  return true;
+}
+
 function getFilteredItems() {
   const f = state.filters;
   const terms = f.query
@@ -305,6 +352,7 @@ function getFilteredItems() {
     .filter(Boolean);
 
   const matched = state.items.filter((item) => {
+    if (!matchesCoverageFilter(item, f.coverage)) return false;
     if (f.org_group !== 'ALL' && item.org_group !== f.org_group) return false;
     if (f.source_type !== 'ALL' && item.source_type !== f.source_type) return false;
     if (f.modality !== 'ALL' && item.modality !== f.modality) return false;
@@ -327,6 +375,22 @@ function getFilteredItems() {
   if (f.sort === 'default') {
     sorted.sort((a, b) => {
       if (a._isStarter !== b._isStarter) return a._isStarter ? -1 : 1;
+      return a._index - b._index;
+    });
+  } else if (f.sort === 'gap_first') {
+    const rank = (item) => {
+      if (item._cov.status === 'missing') return 0;
+      if (item._cov.status === 'partial') return 1;
+      if (item._cov.needs_refresh) return 2;
+      return 3;
+    };
+    sorted.sort((a, b) => {
+      const ra = rank(a);
+      const rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      if (a._cov.max_lag_days !== b._cov.max_lag_days) {
+        return b._cov.max_lag_days - a._cov.max_lag_days;
+      }
       return a._index - b._index;
     });
   } else if (f.sort === 'latest_desc') {
@@ -358,6 +422,7 @@ function hasActiveFilters() {
   const f = state.filters;
   return (
     f.query.trim() !== '' ||
+    f.coverage !== 'ALL' ||
     f.org_group !== 'ALL' ||
     f.source_type !== 'ALL' ||
     f.modality !== 'ALL' ||
@@ -369,6 +434,7 @@ function hasActiveFilters() {
 
 function resetAllFilters() {
   state.filters.query = '';
+  state.filters.coverage = 'ALL';
   state.filters.org_group = 'ALL';
   state.filters.source_type = 'ALL';
   state.filters.modality = 'ALL';
@@ -414,6 +480,24 @@ function renderChipGroup(containerId, options, activeValue, onSelect, countFn) {
 
 function renderFilterControls() {
   const total = state.items.length;
+
+  renderChipGroup(
+    'filter-coverage',
+    [
+      { value: 'ALL', label: '全部' },
+      { value: 'full', label: '已入库' },
+      { value: 'partial', label: '部分入库' },
+      { value: 'missing', label: '未入库' },
+      { value: 'refresh', label: '需增量刷新' },
+    ],
+    state.filters.coverage,
+    (val) => {
+      state.filters.coverage = val;
+      renderFilterControls();
+      renderResults();
+    },
+    (val) => state.items.filter((i) => matchesCoverageFilter(i, val)).length
+  );
 
   renderChipGroup(
     'filter-org',
@@ -465,7 +549,7 @@ function renderFilterControls() {
     [
       { value: 'ALL', label: '全部' },
       { value: '2025-2026近期', label: '2025-2026近期' },
-      { value: '早期里程碑(2021-2024)', label: '早期里程碑(2021-2024)' },
+      { value: '早期里程碑(2021-2024)', label: '早期里程碑' },
     ],
     state.filters.era,
     (val) => {
@@ -513,6 +597,13 @@ function renderActiveFilterTags() {
   clearNode(container);
 
   const f = state.filters;
+  const covFilterLabelMap = {
+    full: '已入库',
+    partial: '部分入库',
+    missing: '未入库',
+    missing_or_partial: '未入库 / 部分入库',
+    refresh: '需增量刷新（>30天）',
+  };
   const tags = [];
   if (f.query.trim()) {
     tags.push({
@@ -524,6 +615,12 @@ function renderActiveFilterTags() {
         const clr = document.getElementById('search-clear');
         if (clr) clr.hidden = true;
       },
+    });
+  }
+  if (f.coverage !== 'ALL') {
+    tags.push({
+      label: `覆盖：${covFilterLabelMap[f.coverage] || f.coverage}`,
+      clear: () => { f.coverage = 'ALL'; },
     });
   }
   if (f.org_group !== 'ALL') {
@@ -549,7 +646,7 @@ function renderActiveFilterTags() {
     });
   }
   for (const art of f.artifacts) {
-    tags.push({ label: `类型：${art}`, clear: () => f.artifacts.delete(art) });
+    tags.push({ label: `产出：${art}`, clear: () => f.artifacts.delete(art) });
   }
 
   for (const t of tags) {
@@ -575,51 +672,78 @@ function renderActiveFilterTags() {
   }
 }
 
-/* ---------- Render Cards & Table ---------- */
+/* ---------- Compact Coverage Badges ---------- */
 
-function buildSourceCard(item) {
-  const primaryHref = sanitizeUrl(item.primary_url);
-  const secondaryHref = sanitizeUrl(item.secondary_url);
-
-  const badges = [
-    item._isStarter ? el('span', { className: 'badge badge-starter', text: '★ 推荐首取' }) : null,
-    el('span', { className: 'badge badge-org', text: item.org_name }),
+function buildCoverageBadges(item) {
+  const cov = item._cov;
+  const nodes = [
     el('span', {
-      className: `badge ${item.source_type === '官方' ? 'badge-official' : 'badge-thirdparty'}`,
-      text: item.source_type,
+      className: `badge ${getCoverageBadgeClass(cov.status)}`,
+      text: COVERAGE_LABELS[cov.status] || '未知',
     }),
-    el('span', { className: `badge ${getModalityClass(item.modality)}`, text: item.modality }),
-    el('span', { className: 'badge badge-era', text: item.era }),
   ];
 
-  const maxVisiblePaths = 5;
-  const visiblePaths = item._paths.slice(0, maxVisiblePaths);
-  const remainingPaths = item._paths.length - visiblePaths.length;
+  if (cov.status === 'missing') {
+    const missRepo = (cov.missing_repos && cov.missing_repos[0]) || '';
+    if (missRepo) {
+      nodes.push(el('span', { className: 'badge badge-cov-missing', text: `缺 ${missRepo}` }));
+    }
+  } else if (cov.status === 'partial') {
+    const missRepo = (cov.missing_repos && cov.missing_repos[0]) || '';
+    nodes.push(
+      el('span', {
+        className: 'badge badge-meta-pill',
+        text: `${cov.crawled_repos}/${cov.total_repos} 仓 · ${cov.total_size_human}`,
+      })
+    );
+    if (missRepo) {
+      nodes.push(el('span', { className: 'badge badge-cov-missing', text: `缺 ${missRepo}` }));
+    }
+  } else {
+    const parts = [];
+    if (cov.latest_download_date) parts.push(`归档 ${cov.latest_download_date}`);
+    if (cov.total_size_human) parts.push(cov.total_size_human);
+    if (parts.length > 0) {
+      nodes.push(el('span', { className: 'badge badge-meta-pill', text: parts.join(' · ') }));
+    }
+  }
 
-  const pathsNodes = visiblePaths.map((p) =>
-    el('button', {
-      type: 'button',
-      className: 'path-chip',
-      title: `点击复制路径：${p}`,
-      text: p,
-      onClick: () => copyText(p, `已复制路径：${p}`),
-    })
-  );
-
-  if (remainingPaths > 0) {
-    pathsNodes.push(
-      el('button', {
-        type: 'button',
-        className: 'path-more',
-        text: `+${remainingPaths} 条路径（查看全部）`,
-        onClick: () => openDetailModal(item),
+  if (cov.needs_refresh && cov.max_lag_days > 30) {
+    nodes.push(
+      el('span', {
+        className: 'badge badge-cov-stale',
+        text: `滞后 ${cov.max_lag_days} 天`,
       })
     );
   }
 
-  const cardLinks = [];
+  return nodes;
+}
+
+/* ---------- Render Compact Cards & Table ---------- */
+
+function buildSourceCard(item) {
+  const cov = item._cov;
+  const primaryHref = sanitizeUrl(item.primary_url);
+  const secondaryHref = sanitizeUrl(item.secondary_url);
+
+  const statusClasses = [
+    'source-card',
+    item._isStarter ? 'is-starter' : '',
+    cov.status === 'missing' ? 'is-missing' : '',
+    cov.status === 'partial' ? 'is-partial' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const rightBadges = [
+    item._isStarter ? el('span', { className: 'badge badge-starter', text: '★ 首取' }) : null,
+    el('span', { className: `badge ${getModalityClass(item.modality)}`, text: item.modality }),
+  ].filter(Boolean);
+
+  const links = [];
   if (primaryHref) {
-    cardLinks.push(
+    links.push(
       el(
         'a',
         {
@@ -628,12 +752,12 @@ function buildSourceCard(item) {
           target: '_blank',
           rel: 'noopener noreferrer',
         },
-        [formatLinkLabel(primaryHref, '主来源'), ' ↗']
+        [formatLinkLabel(primaryHref, '源码仓库'), ' ↗']
       )
     );
   }
   if (secondaryHref) {
-    cardLinks.push(
+    links.push(
       el(
         'a',
         {
@@ -642,68 +766,47 @@ function buildSourceCard(item) {
           target: '_blank',
           rel: 'noopener noreferrer',
         },
-        [formatLinkLabel(secondaryHref, '辅助来源'), ' ↗']
+        [formatLinkLabel(secondaryHref, '相关链接'), ' ↗']
       )
     );
   }
+  if (cov.total_repos > 1 || cov.needs_refresh || cov.status !== 'full') {
+    links.push(
+      el('button', {
+        type: 'button',
+        className: 'detail-trigger-btn',
+        text: '仓库明细',
+        onClick: () => openDetailModal(item),
+      })
+    );
+  }
 
-  return el('article', { className: `source-card${item._isStarter ? ' is-starter' : ''}` }, [
-    el('div', { className: 'card-header' }, [
-      el('div', { className: 'card-badges' }, badges),
-      el('div', { className: 'card-title-row' }, [
-        el('h2', { className: 'card-title', text: item.title }),
+  return el('article', { className: statusClasses }, [
+    el('div', { className: 'card-top-row' }, [
+      el('div', { className: 'card-badges' }, buildCoverageBadges(item)),
+      el('div', { className: 'card-badges' }, rightBadges),
+    ]),
+    el('div', { className: 'card-title-block' }, [
+      el('h2', { className: 'card-title', text: item.title }),
+      el('div', { className: 'card-org-line' }, [
+        el('span', { className: 'card-org-name', text: item.org_name }),
+        '·',
+        el('span', { text: `${item.org_group}（${item.source_type}）` }),
         el('span', { className: 'card-id', text: item.id }),
       ]),
     ]),
     el('p', { className: 'card-summary', text: item.summary }),
-    el('div', { className: 'card-meta-grid' }, [
-      el('div', { className: 'meta-item' }, [
-        el('span', { className: 'meta-k', text: '发布 / 建仓日' }),
-        el('span', { className: 'meta-v', text: item.published_date }),
-      ]),
-      el('div', { className: 'meta-item' }, [
-        el('span', { className: 'meta-k', text: '最新提交 / 更新日' }),
-        el('span', { className: 'meta-v', text: item.latest_commit_date }),
-      ]),
-      el('div', { className: 'meta-item' }, [
-        el('span', { className: 'meta-k', text: '许可协议' }),
-        el('span', { className: 'meta-v' }, [
-          el('span', {
-            className: `license-pill ${getLicenseClass(item.license)}`,
-            text: item.license,
-          }),
-        ]),
-      ]),
-    ]),
     el(
       'div',
       { className: 'artifact-tags' },
       item._artifacts.map((a) => el('span', { className: 'artifact-tag', text: a }))
     ),
-    el('div', { className: 'paths-box' }, [
-      el('div', { className: 'paths-header' }, [
-        el('span', { className: 'paths-label', text: `具体关键路径（${item._paths.length}）` }),
-        el('button', {
-          type: 'button',
-          className: 'copy-mini-btn',
-          text: '复制全部路径',
-          onClick: () => copyText(item._paths.join('\n'), `已复制 ${item.id} 的全部关键路径`),
-        }),
-      ]),
-      el('div', { className: 'paths-list' }, pathsNodes),
-    ]),
-    el('div', { className: 'boundary-box' }, [
-      el('span', { className: 'boundary-label', text: '可复现边界：' }),
-      item.reproducibility_boundary,
-    ]),
     el('div', { className: 'card-footer' }, [
-      el('div', { className: 'card-links' }, cardLinks),
-      el('button', {
-        type: 'button',
-        className: 'btn btn-outline btn-sm',
-        text: '完整详情',
-        onClick: () => openDetailModal(item),
+      el('div', {
+        className: 'card-dates',
+        text: `发布 ${item.published_date} · 提交 ${item.latest_commit_date}`,
       }),
+      el('div', { className: 'card-links' }, links),
     ]),
   ]);
 }
@@ -723,13 +826,14 @@ function buildResultsTable(items) {
             onClick: () => openDetailModal(item),
           }),
           el('div', { className: 'table-sub' }, [
+            item.org_name,
+            ' · ',
             el('code', { text: item.id }),
-            item._isStarter ? ' · ★ 推荐首取' : '',
+            item._isStarter ? ' · ★ 首取' : '',
           ]),
         ]),
         el('td', {}, [
-          item.org_name,
-          el('div', { className: 'table-sub', text: `${item.org_group} · ${item.source_type}` }),
+          el('div', { className: 'card-badges' }, buildCoverageBadges(item)),
         ]),
         el('td', {}, [
           el('span', { className: `badge ${getModalityClass(item.modality)}`, text: item.modality }),
@@ -738,32 +842,6 @@ function buildResultsTable(items) {
         el('td', {}, [
           el('div', { text: `发：${item.published_date}` }),
           el('div', { className: 'table-sub', text: `更：${item.latest_commit_date}` }),
-        ]),
-        el('td', {}, [
-          el('span', {
-            className: `license-pill ${getLicenseClass(item.license)}`,
-            text: item.license,
-          }),
-        ]),
-        el('td', {}, [
-          el('div', { className: 'paths-list' }, [
-            ...item._paths.slice(0, 3).map((p) =>
-              el('button', {
-                type: 'button',
-                className: 'path-chip',
-                text: p,
-                onClick: () => copyText(p, `已复制路径：${p}`),
-              })
-            ),
-            item._paths.length > 3
-              ? el('button', {
-                  type: 'button',
-                  className: 'path-more',
-                  text: `+${item._paths.length - 3}`,
-                  onClick: () => openDetailModal(item),
-                })
-              : null,
-          ]),
         ]),
         el('td', {}, [
           el('div', { className: 'card-links' }, [
@@ -776,7 +854,7 @@ function buildResultsTable(items) {
                     target: '_blank',
                     rel: 'noopener noreferrer',
                   },
-                  ['主来源 ↗']
+                  [formatLinkLabel(primaryHref, '源码'), ' ↗']
                 )
               : null,
             secondaryHref
@@ -788,7 +866,7 @@ function buildResultsTable(items) {
                     target: '_blank',
                     rel: 'noopener noreferrer',
                   },
-                  ['辅来源 ↗']
+                  ['辅链 ↗']
                 )
               : null,
           ]),
@@ -801,13 +879,11 @@ function buildResultsTable(items) {
     el('table', { className: 'data-table' }, [
       el('thead', {}, [
         el('tr', {}, [
-          el('th', { text: '项目 / ID' }),
-          el('th', { text: '机构与来源' }),
-          el('th', { text: '模态与材料类型' }),
-          el('th', { text: '发布 / 最新更新' }),
-          el('th', { text: '许可协议' }),
-          el('th', { text: '关键路径' }),
-          el('th', { text: '一手链接' }),
+          el('th', { text: '项目 / 机构' }),
+          el('th', { text: '爬取覆盖与归档状态' }),
+          el('th', { text: '模态与产出类型' }),
+          el('th', { text: '发布 / 最新提交' }),
+          el('th', { text: '源码直达' }),
         ]),
       ]),
       tbody,
@@ -823,7 +899,7 @@ function renderResults() {
   const exportBtn = document.getElementById('export-filtered-csv');
 
   if (countNode) {
-    countNode.textContent = `当前显示 ${matched.length} / ${state.items.length} 项原材料`;
+    countNode.textContent = `当前显示 ${matched.length} / ${state.items.length} 项公开源码条目`;
   }
   if (exportBtn) {
     exportBtn.disabled = matched.length === 0;
@@ -854,7 +930,167 @@ function renderResults() {
   }
 }
 
-/* ---------- Detail Modal ---------- */
+/* ---------- Gaps & Stale View ---------- */
+
+function renderGapsView() {
+  const cov = state.coverage;
+  if (!cov) return;
+
+  // Compact strip on Catalog view
+  const stripRepos = document.getElementById('gap-strip-repos');
+  if (stripRepos) {
+    clearNode(stripRepos);
+    for (const m of cov.missing_repos || []) {
+      const href = sanitizeUrl(m.url);
+      if (href) {
+        stripRepos.appendChild(
+          el('a', {
+            className: 'gap-repo-pill',
+            href,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            title: `${m.priority}：${m.reason}`,
+            text: m.repo,
+          })
+        );
+      }
+    }
+  }
+
+  // Missing 5 repos table
+  const missWrap = document.getElementById('missing-repos-container');
+  if (missWrap) {
+    clearNode(missWrap);
+    const tbody = el('tbody');
+    for (const m of cov.missing_repos || []) {
+      const href = sanitizeUrl(m.url);
+      const linkedItem = state.itemsById.get(m.item_id);
+      tbody.appendChild(
+        el('tr', {}, [
+          el('td', {}, [
+            el('span', {
+              className: `badge ${m.priority.includes('高优') ? 'badge-cov-missing' : 'badge-cov-partial'}`,
+              text: m.priority,
+            }),
+          ]),
+          el('td', {}, [
+            href
+              ? el(
+                  'a',
+                  {
+                    className: 'repo-mono-link',
+                    href,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                  },
+                  [m.repo, ' ↗']
+                )
+              : el('span', { className: 'repo-mono-link', text: m.repo }),
+            el('div', { className: 'table-sub', text: `${m.role} · ${m.org_group}` }),
+          ]),
+          el('td', {}, [
+            linkedItem
+              ? el('button', {
+                  type: 'button',
+                  className: 'table-title-btn',
+                  text: m.title,
+                  onClick: () => openDetailModal(linkedItem),
+                })
+              : m.title,
+            el('div', { className: 'table-sub', text: m.item_id }),
+          ]),
+          el('td', {}, [
+            el('div', { text: `发：${m.published_date}` }),
+            el('div', { className: 'table-sub', text: `更：${m.latest_commit_date}` }),
+          ]),
+          el('td', { text: m.reason }),
+        ])
+      );
+    }
+    missWrap.appendChild(
+      el('table', { className: 'data-table' }, [
+        el('thead', {}, [
+          el('tr', {}, [
+            el('th', { text: '优先级' }),
+            el('th', { text: '未入库仓库' }),
+            el('th', { text: '所属条目' }),
+            el('th', { text: '发布 / 最新提交' }),
+            el('th', { text: '缺口说明' }),
+          ]),
+        ]),
+        tbody,
+      ])
+    );
+  }
+
+  // Stale 12 repos table
+  const staleWrap = document.getElementById('stale-repos-container');
+  if (staleWrap) {
+    clearNode(staleWrap);
+    const tbody = el('tbody');
+    for (const s of cov.stale_repos || []) {
+      const href = sanitizeUrl(s.url);
+      const linkedItem = state.itemsById.get(s.item_id);
+      tbody.appendChild(
+        el('tr', {}, [
+          el('td', {}, [
+            el('span', {
+              className: `lag-pill ${s.lag_days > 180 ? 'lag-severe' : 'lag-moderate'}`,
+              text: `${s.lag_days} 天`,
+            }),
+          ]),
+          el('td', {}, [
+            href
+              ? el(
+                  'a',
+                  {
+                    className: 'repo-mono-link',
+                    href,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                  },
+                  [s.repo, ' ↗']
+                )
+              : el('span', { className: 'repo-mono-link', text: s.repo }),
+            el('div', { className: 'table-sub', text: `${s.org_group} · 现有归档 ${s.size_human}` }),
+          ]),
+          el('td', {}, [
+            linkedItem
+              ? el('button', {
+                  type: 'button',
+                  className: 'table-title-btn',
+                  text: s.title,
+                  onClick: () => openDetailModal(linkedItem),
+                })
+              : s.title,
+            el('div', { className: 'table-sub', text: s.item_id }),
+          ]),
+          el('td', {}, [
+            el('div', { text: `归档：${s.download_date}` }),
+            el('div', { className: 'table-sub', text: `最新：${s.latest_commit_date}` }),
+          ]),
+          el('td', { text: s.note }),
+        ])
+      );
+    }
+    staleWrap.appendChild(
+      el('table', { className: 'data-table' }, [
+        el('thead', {}, [
+          el('tr', {}, [
+            el('th', { text: '滞后天数' }),
+            el('th', { text: '仓库与现有归档' }),
+            el('th', { text: '所属条目' }),
+            el('th', { text: '归档日 / 最新提交' }),
+            el('th', { text: '刷新说明' }),
+          ]),
+        ]),
+        tbody,
+      ])
+    );
+  }
+}
+
+/* ---------- Compact Detail Modal (Coverage & Core Metadata Only) ---------- */
 
 let lastFocusedElement = null;
 
@@ -868,31 +1104,23 @@ function openDetailModal(item) {
   if (!backdrop || !modal || !bodyEl || !footerEl) return;
 
   lastFocusedElement = document.activeElement;
-
   clearNode(badgesEl);
-  const badgeNodes = [
-    item._isStarter ? el('span', { className: 'badge badge-starter', text: '★ 推荐首取' }) : null,
-    el('span', { className: 'badge badge-org', text: `${item.org_group} · ${item.org_name}` }),
-    el('span', {
-      className: `badge ${item.source_type === '官方' ? 'badge-official' : 'badge-thirdparty'}`,
-      text: item.source_type,
-    }),
-    el('span', { className: `badge ${getModalityClass(item.modality)}`, text: item.modality }),
-    el('span', { className: 'badge badge-era', text: item.era }),
-    el('span', { className: 'card-id', text: item.id }),
-  ];
-  badgeNodes.forEach((n) => n && badgesEl.appendChild(n));
-
-  titleEl.textContent = item.title;
   clearNode(bodyEl);
   clearNode(footerEl);
 
-  const primaryHref = sanitizeUrl(item.primary_url);
-  const secondaryHref = sanitizeUrl(item.secondary_url);
+  const cov = item._cov;
+  [
+    ...buildCoverageBadges(item),
+    item._isStarter ? el('span', { className: 'badge badge-starter', text: '★ 推荐首取' }) : null,
+    el('span', { className: `badge ${getModalityClass(item.modality)}`, text: item.modality }),
+    el('span', { className: 'card-id', text: item.id }),
+  ].forEach((n) => n && badgesEl.appendChild(n));
+
+  titleEl.textContent = item.title;
 
   bodyEl.appendChild(
     el('div', { className: 'detail-section' }, [
-      el('div', { className: 'detail-section-title', text: '核心摘要' }),
+      el('div', { className: 'detail-section-title', text: '项目摘要' }),
       el('p', { style: 'margin:0;', text: item.summary }),
     ])
   );
@@ -900,136 +1128,93 @@ function openDetailModal(item) {
   bodyEl.appendChild(
     el('div', { className: 'detail-grid' }, [
       el('div', { className: 'meta-item' }, [
-        el('span', { className: 'meta-k', text: '发布 / 建仓日' }),
-        el('span', { className: 'meta-v', text: item.published_date }),
+        el('span', { className: 'meta-k', text: '机构 / 团队' }),
+        el('span', { className: 'meta-v', text: `${item.org_name}（${item.source_type}）` }),
       ]),
       el('div', { className: 'meta-item' }, [
-        el('span', { className: 'meta-k', text: '最新提交 / 更新日' }),
-        el('span', { className: 'meta-v', text: item.latest_commit_date }),
-      ]),
-      el('div', { className: 'meta-item' }, [
-        el('span', { className: 'meta-k', text: '核验查阅日 (UTC+8)' }),
-        el('span', { className: 'meta-v', text: item.accessed_date_cst }),
+        el('span', { className: 'meta-k', text: '发布 / 最新提交' }),
+        el('span', { className: 'meta-v', text: `${item.published_date} / ${item.latest_commit_date}` }),
       ]),
       el('div', { className: 'meta-item' }, [
         el('span', { className: 'meta-k', text: '许可协议' }),
-        el('span', { className: 'meta-v' }, [
-          el('span', { className: `license-pill ${getLicenseClass(item.license)}`, text: item.license }),
-        ]),
+        el('span', { className: 'meta-v', text: item.license }),
       ]),
-      el('div', { className: 'meta-item' }, [
-        el('span', { className: 'meta-k', text: '材料类型' }),
-        el('span', { className: 'meta-v', text: item._artifacts.join('、') }),
-      ]),
-      el('div', { className: 'meta-item' }, [
-        el('span', { className: 'meta-k', text: '推荐首取' }),
-        el('span', { className: 'meta-v', text: item._isStarter ? '是（Quick-Start 清单）' : '否' }),
-      ]),
-    ])
-  );
-
-  const urlRows = [];
-  if (primaryHref) {
-    urlRows.push(
-      el('div', { className: 'detail-url-row' }, [
-        el('span', { className: 'meta-k', text: '主来源链接' }),
-        el('a', { href: primaryHref, target: '_blank', rel: 'noopener noreferrer', text: primaryHref }),
-      ])
-    );
-  }
-  if (secondaryHref) {
-    urlRows.push(
-      el('div', { className: 'detail-url-row' }, [
-        el('span', { className: 'meta-k', text: '辅助来源链接' }),
-        el('a', { href: secondaryHref, target: '_blank', rel: 'noopener noreferrer', text: secondaryHref }),
-      ])
-    );
-  }
-
-  bodyEl.appendChild(
-    el('div', { className: 'detail-section' }, [
-      el('div', { className: 'detail-section-title', text: '具体一手来源' }),
-      el('div', { className: 'detail-url-list' }, urlRows),
     ])
   );
 
   bodyEl.appendChild(
     el('div', { className: 'detail-section' }, [
-      el('div', { className: 'paths-header' }, [
-        el('div', { className: 'detail-section-title', text: `全部关键文件路径（${item._paths.length}）` }),
-        el('button', {
-          type: 'button',
-          className: 'copy-mini-btn',
-          text: '复制全部路径',
-          onClick: () => copyText(item._paths.join('\n'), `已复制 ${item.id} 的全部路径`),
-        }),
-      ]),
+      el('div', { className: 'detail-section-title', text: '产出类型' }),
       el(
         'div',
-        { className: 'paths-list' },
-        item._paths.map((p) =>
-          el('button', {
-            type: 'button',
-            className: 'path-chip',
-            text: p,
-            onClick: () => copyText(p, `已复制路径：${p}`),
-          })
-        )
+        { className: 'artifact-tags' },
+        item._artifacts.map((a) => el('span', { className: 'artifact-tag', text: a }))
       ),
     ])
   );
 
+  const repoRows = (cov.repos || []).map((r) => {
+    const href = sanitizeUrl(r.url);
+    const statusNodes = [
+      el('span', {
+        className: `badge ${r.crawled ? 'badge-cov-full' : 'badge-cov-missing'}`,
+        text: r.crawled ? '已入库' : '未入库',
+      }),
+    ];
+    if (r.crawled) {
+      statusNodes.push(
+        el('span', {
+          className: 'badge badge-meta-pill',
+          text: `${r.download_date} · ${r.size_human}`,
+        })
+      );
+      if (r.lag_days > 30) {
+        statusNodes.push(el('span', { className: 'badge badge-cov-stale', text: `滞后 ${r.lag_days} 天` }));
+      }
+    }
+    return el('div', { className: 'repo-status-row' }, [
+      el('div', {}, [
+        href
+          ? el('a', { className: 'repo-mono-link', href, target: '_blank', rel: 'noopener noreferrer' }, [r.repo, ' ↗'])
+          : el('span', { className: 'repo-mono-link', text: r.repo }),
+        el('span', { className: 'table-sub', style: 'margin-left:8px;', text: r.role }),
+      ]),
+      el('div', { className: 'card-badges' }, statusNodes),
+    ]);
+  });
+
   bodyEl.appendChild(
     el('div', { className: 'detail-section' }, [
-      el('div', { className: 'detail-section-title', text: '可复现边界与注意事项' }),
-      el('div', { className: 'boundary-box', text: item.reproducibility_boundary }),
+      el('div', {
+        className: 'detail-section-title',
+        text: `关联 GitHub 仓库爬取覆盖（${cov.crawled_repos}/${cov.total_repos} 已入库）`,
+      }),
+      el('div', { className: 'repo-status-list' }, repoRows),
     ])
   );
 
-  const footerLeft = el('div', { className: 'card-links' }, [
-    primaryHref
-      ? el(
-          'a',
-          {
-            className: 'btn btn-primary btn-sm',
-            href: primaryHref,
-            target: '_blank',
-            rel: 'noopener noreferrer',
-          },
-          ['打开主来源 ↗']
-        )
-      : null,
-    secondaryHref
-      ? el(
-          'a',
-          {
-            className: 'btn btn-outline btn-sm',
-            href: secondaryHref,
-            target: '_blank',
-            rel: 'noopener noreferrer',
-          },
-          ['打开辅助来源 ↗']
-        )
-      : null,
-  ]);
+  const primaryHref = sanitizeUrl(item.primary_url);
+  const secondaryHref = sanitizeUrl(item.secondary_url);
 
-  const footerRight = el('div', { className: 'card-links' }, [
-    el('button', {
-      type: 'button',
-      className: 'btn btn-outline btn-sm',
-      text: '导出此条 CSV',
-      onClick: () => downloadCsv([item], `math-proofs-${item.id}.csv`),
-    }),
+  footerEl.appendChild(
+    el('div', { className: 'card-links' }, [
+      primaryHref
+        ? el('a', { className: 'btn btn-primary btn-sm', href: primaryHref, target: '_blank', rel: 'noopener noreferrer' }, ['直达主源码仓 ↗'])
+        : null,
+      secondaryHref
+        ? el('a', { className: 'btn btn-outline btn-sm', href: secondaryHref, target: '_blank', rel: 'noopener noreferrer' }, ['访问相关链接 ↗'])
+        : null,
+    ])
+  );
+
+  footerEl.appendChild(
     el('button', {
       type: 'button',
       className: 'btn btn-secondary btn-sm',
       text: '关闭',
       onClick: closeDetailModal,
-    }),
-  ]);
-
-  footerEl.appendChild(footerLeft);
-  footerEl.appendChild(footerRight);
+    })
+  );
 
   backdrop.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -1098,9 +1283,8 @@ function renderInlineMarkdown(text) {
         }
       }
     } else if (token.startsWith('**')) {
-      const inner = token.slice(2, -2);
       const strong = el('strong');
-      strong.appendChild(renderInlineMarkdown(inner));
+      strong.appendChild(renderInlineMarkdown(token.slice(2, -2)));
       frag.appendChild(strong);
     } else if (token.startsWith('`')) {
       const codeText = token.slice(1, -1);
@@ -1110,7 +1294,7 @@ function renderInlineMarkdown(text) {
           el('button', {
             type: 'button',
             className: 'md-item-ref',
-            title: `点击查看 ${item.title} 完整详情`,
+            title: `点击查看 ${item.title} 覆盖明细`,
             text: codeText,
             onClick: () => openDetailModal(item),
           })
@@ -1119,8 +1303,7 @@ function renderInlineMarkdown(text) {
         frag.appendChild(el('code', { text: codeText }));
       }
     } else if (token.startsWith('$')) {
-      const mathText = prettifyInlineMath(token.slice(1, -1));
-      frag.appendChild(el('span', { className: 'math-inline', text: mathText }));
+      frag.appendChild(el('span', { className: 'math-inline', text: prettifyInlineMath(token.slice(1, -1)) }));
     }
 
     lastIndex = pattern.lastIndex;
@@ -1176,20 +1359,15 @@ function renderMarkdownDocument(mdText, bodyContainer, tocDesktop, tocMobile) {
 
   while (i < lines.length) {
     const line = lines[i];
-
     if (line.trim() === '') {
       i += 1;
       continue;
     }
-
-    // Horizontal rule
     if (/^---+$/.test(line.trim())) {
       bodyContainer.appendChild(el('hr'));
       i += 1;
       continue;
     }
-
-    // Fenced code block
     const fenceMatch = line.match(/^```(\w*)/);
     if (fenceMatch) {
       const lang = fenceMatch[1] || 'text';
@@ -1201,23 +1379,22 @@ function renderMarkdownDocument(mdText, bodyContainer, tocDesktop, tocMobile) {
       }
       if (i < lines.length) i += 1;
       const codeStr = codeLines.join('\n');
-      const wrap = el('div', { className: 'code-block-wrap' }, [
-        el('div', { className: 'code-block-header' }, [
-          el('span', { text: lang.toUpperCase() }),
-          el('button', {
-            type: 'button',
-            className: 'code-copy-btn',
-            text: '复制代码',
-            onClick: () => copyText(codeStr, `已复制 ${lang} 代码样本`),
-          }),
-        ]),
-        el('pre', {}, [el('code', { text: codeStr })]),
-      ]);
-      bodyContainer.appendChild(wrap);
+      bodyContainer.appendChild(
+        el('div', { className: 'code-block-wrap' }, [
+          el('div', { className: 'code-block-header' }, [
+            el('span', { text: lang.toUpperCase() }),
+            el('button', {
+              type: 'button',
+              className: 'code-copy-btn',
+              text: '复制代码',
+              onClick: () => copyText(codeStr, `已复制 ${lang} 代码样本`),
+            }),
+          ]),
+          el('pre', {}, [el('code', { text: codeStr })]),
+        ])
+      );
       continue;
     }
-
-    // Heading
     const headMatch = line.match(/^(#{1,4})\s+(.+)$/);
     if (headMatch) {
       const level = headMatch[1].length;
@@ -1231,8 +1408,6 @@ function renderMarkdownDocument(mdText, bodyContainer, tocDesktop, tocMobile) {
       i += 1;
       continue;
     }
-
-    // Blockquote
     if (line.startsWith('>')) {
       const quoteLines = [];
       while (i < lines.length && lines[i].startsWith('>')) {
@@ -1249,8 +1424,6 @@ function renderMarkdownDocument(mdText, bodyContainer, tocDesktop, tocMobile) {
       bodyContainer.appendChild(bq);
       continue;
     }
-
-    // Table
     if (line.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
       const headers = splitTableRow(line);
       i += 2;
@@ -1260,47 +1433,31 @@ function renderMarkdownDocument(mdText, bodyContainer, tocDesktop, tocMobile) {
         i += 1;
       }
       const thead = el('thead', {}, [
-        el(
-          'tr',
-          {},
-          headers.map((h) => {
-            const th = el('th');
-            th.appendChild(renderInlineMarkdown(h));
-            return th;
-          })
-        ),
+        el('tr', {}, headers.map((h) => {
+          const th = el('th');
+          th.appendChild(renderInlineMarkdown(h));
+          return th;
+        })),
       ]);
-      const tbody = el(
-        'tbody',
-        {},
-        rows.map((r) =>
-          el(
-            'tr',
-            {},
-            headers.map((_, idx) => {
-              const td = el('td');
-              td.appendChild(renderInlineMarkdown(r[idx] || ''));
-              return td;
-            })
-          )
-        )
-      );
+      const tbody = el('tbody', {}, rows.map((r) =>
+        el('tr', {}, headers.map((_, idx) => {
+          const td = el('td');
+          td.appendChild(renderInlineMarkdown(r[idx] || ''));
+          return td;
+        }))
+      ));
       bodyContainer.appendChild(el('div', { className: 'md-table-wrap' }, [el('table', {}, [thead, tbody])]));
       continue;
     }
-
-    // Lists (unordered & ordered, supporting 1 level nesting)
     if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
       const isOrdered = /^\s*\d+\.\s+/.test(line);
       const listEl = el(isOrdered ? 'ol' : 'ul');
       let lastLi = null;
-
       while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) {
         const current = lines[i];
         const indent = current.match(/^(\s*)/)[1].length;
         const isSubOrdered = /^\s*\d+\.\s+/.test(current);
         const content = current.replace(/^\s*([-*]|\d+\.)\s+/, '').trim();
-
         if (indent >= 2 && lastLi) {
           let subList = lastLi.querySelector('ul, ol');
           if (!subList) {
@@ -1321,8 +1478,6 @@ function renderMarkdownDocument(mdText, bodyContainer, tocDesktop, tocMobile) {
       bodyContainer.appendChild(listEl);
       continue;
     }
-
-    // Paragraph
     const paraLines = [];
     while (
       i < lines.length &&
@@ -1373,32 +1528,24 @@ async function ensureGuideLoaded() {
   } catch (err) {
     clearNode(bodyEl);
     bodyEl.appendChild(
-      el('p', {
-        text: `取用指南加载失败（${err.message}），您仍可直接下载 guide.md 原文查看。`,
-      })
+      el('p', { text: `取用指南加载失败（${err.message}），您仍可直接下载 guide.md 原文查看。` })
     );
   }
 }
 
 function switchView(view, updateHash = true) {
-  const target = view === 'guide' ? 'guide' : 'catalog';
+  const target = view === 'guide' ? 'guide' : view === 'gaps' ? 'gaps' : 'catalog';
   state.activeView = target;
 
-  const catalogSec = document.getElementById('view-catalog');
-  const guideSec = document.getElementById('view-guide');
-  const tabCatalog = document.getElementById('tab-catalog');
-  const tabGuide = document.getElementById('tab-guide');
-
-  if (catalogSec) catalogSec.hidden = target !== 'catalog';
-  if (guideSec) guideSec.hidden = target !== 'guide';
-
-  if (tabCatalog) {
-    tabCatalog.classList.toggle('is-active', target === 'catalog');
-    tabCatalog.setAttribute('aria-selected', target === 'catalog' ? 'true' : 'false');
-  }
-  if (tabGuide) {
-    tabGuide.classList.toggle('is-active', target === 'guide');
-    tabGuide.setAttribute('aria-selected', target === 'guide' ? 'true' : 'false');
+  const views = ['catalog', 'gaps', 'guide'];
+  for (const v of views) {
+    const sec = document.getElementById(`view-${v}`);
+    const tab = document.getElementById(`tab-${v}`);
+    if (sec) sec.hidden = v !== target;
+    if (tab) {
+      tab.classList.toggle('is-active', v === target);
+      tab.setAttribute('aria-selected', v === target ? 'true' : 'false');
+    }
   }
 
   if (target === 'guide') {
@@ -1413,7 +1560,53 @@ function switchView(view, updateHash = true) {
   }
 }
 
-/* ---------- Event Wiring & Initialization ---------- */
+/* ---------- Summary & KPIs ---------- */
+
+function updateSummaryCounts() {
+  const total = state.items.length;
+  const recent = state.items.filter((i) => i.era === '2025-2026近期').length;
+  const official = state.items.filter((i) => i.source_type === '官方').length;
+  const thirdParty = total - official;
+  const starter = state.items.filter((i) => i._isStarter).length;
+  const sum = state.coverage?.summary;
+  const snap = state.coverage?.snapshot_date || '2026-12-07 UTC+8';
+
+  const setTxt = (id, v) => {
+    const n = document.getElementById(id);
+    if (n) n.textContent = String(v);
+  };
+
+  setTxt('nav-total-count', total);
+  setTxt('hero-snapshot-date', `覆盖统计基准：${snap}`);
+  setTxt('gaps-snapshot-pill', `统计基准：${snap}`);
+  setTxt('kpi-starter', starter);
+  setTxt('kpi-meta-note', `近期 ${recent} · 官方 ${official} · 第三方 ${thirdParty}`);
+  setTxt('starter-toggle-label', `仅看推荐首取（${starter} 项）`);
+
+  if (sum) {
+    setTxt('nav-gaps-count', `${sum.missing_repos}+${sum.stale_repos_gt30}`);
+    setTxt('hero-total-pill', `${sum.total_items} 项公开源码 · ${sum.total_repos} 个去重 GitHub 仓`);
+    setTxt(
+      'cov-bar-text',
+      `${sum.total_repos} 仓中 ${sum.crawled_repos} 已入库（${sum.coverage_rate}），总归档 ${sum.total_archive_size} · ${sum.total_items} 条目：${sum.items_full} 全命中 / ${sum.items_partial} 部分命中 / ${sum.items_missing} 未命中`
+    );
+    setTxt('cov-rate-badge', sum.coverage_rate);
+    const fill = document.getElementById('cov-progress-fill');
+    if (fill) fill.style.width = sum.coverage_rate;
+
+    setTxt('kpi-crawled-repos', sum.crawled_repos);
+    setTxt('kpi-items-breakdown', `${sum.items_full} 全命中 · ${sum.items_partial} 部分 · ${sum.items_missing} 未命中`);
+    setTxt('kpi-missing-repos', sum.missing_repos);
+    setTxt('kpi-stale-repos', sum.stale_repos_gt30);
+    setTxt('kpi-refresh-note', `涉及 ${sum.items_needs_refresh} 条目，点击筛选`);
+    setTxt(
+      'footer-summary',
+      `共 ${sum.total_items} 项公开源码条目 · ${sum.total_repos} 仓覆盖 ${sum.crawled_repos} 仓（${sum.coverage_rate}）· 统计基准：${snap}`
+    );
+  }
+}
+
+/* ---------- Events & Init ---------- */
 
 function bindEvents() {
   document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -1425,7 +1618,10 @@ function bindEvents() {
     switchView('catalog');
   });
 
+  document.getElementById('hero-open-gaps')?.addEventListener('click', () => switchView('gaps'));
+  document.getElementById('gap-strip-btn')?.addEventListener('click', () => switchView('gaps'));
   document.getElementById('hero-open-guide')?.addEventListener('click', () => switchView('guide'));
+  document.getElementById('gaps-back-catalog')?.addEventListener('click', () => switchView('catalog'));
   document.getElementById('guide-back-catalog')?.addEventListener('click', () => switchView('catalog'));
 
   const mobileTocBtn = document.getElementById('mobile-toc-toggle');
@@ -1484,7 +1680,7 @@ function bindEvents() {
     const matched = getFilteredItems();
     const fname = hasActiveFilters()
       ? `math-proofs-filtered-${matched.length}.csv`
-      : 'math-proofs-sources.csv';
+      : 'math-proofs-sources-with-coverage.csv';
     downloadCsv(matched, fname);
   });
 
@@ -1492,10 +1688,12 @@ function bindEvents() {
     card.addEventListener('click', () => {
       const mode = card.dataset.quickFilter;
       resetAllFilters();
-      if (mode === 'recent') {
-        state.filters.era = '2025-2026近期';
-      } else if (mode === 'official') {
-        state.filters.source_type = '官方';
+      if (mode === 'crawled') {
+        state.filters.coverage = 'full';
+      } else if (mode === 'missing_or_partial') {
+        state.filters.coverage = 'missing_or_partial';
+      } else if (mode === 'refresh') {
+        state.filters.coverage = 'refresh';
       } else if (mode === 'starter') {
         state.filters.starterOnly = true;
         const cb = document.getElementById('filter-starter-only');
@@ -1527,67 +1725,42 @@ function bindEvents() {
   });
 
   window.addEventListener('hashchange', () => {
-    if (window.location.hash === '#guide') {
-      switchView('guide', false);
-    } else {
-      switchView('catalog', false);
+    const h = window.location.hash.replace(/^#/, '');
+    if (h === 'guide' || h === 'gaps' || h === 'catalog') {
+      switchView(h, false);
     }
   });
-}
-
-function updateKpiCounts() {
-  const total = state.items.length;
-  const recent = state.items.filter((i) => i.era === '2025-2026近期').length;
-  const official = state.items.filter((i) => i.source_type === '官方').length;
-  const thirdParty = total - official;
-  const starter = state.items.filter((i) => i._isStarter).length;
-  const accessedDates = state.items
-    .map((i) => extractSortableDate(i.accessed_date_cst))
-    .filter((d) => d !== '0000-00-00')
-    .sort();
-  const latestAccessed = accessedDates.length > 0 ? accessedDates[accessedDates.length - 1] : '';
-
-  const setTxt = (id, v) => {
-    const n = document.getElementById(id);
-    if (n) n.textContent = String(v);
-  };
-  setTxt('nav-total-count', total);
-  setTxt('hero-total-pill', `${total} 项一手公开原材料`);
-  if (latestAccessed) {
-    setTxt('hero-latest-date', `最新查阅日：${latestAccessed} (UTC+8)`);
-  }
-  setTxt('kpi-total', total);
-  setTxt('kpi-recent', recent);
-  setTxt('kpi-official', official);
-  setTxt('kpi-official-note', `其余 ${thirdParty} 项为第三方生态/基准`);
-  setTxt('kpi-starter', starter);
-  setTxt('starter-toggle-label', `仅看推荐首取（${starter} 项）`);
-  setTxt(
-    'footer-summary',
-    `共 ${total} 项一手公开条目 · 最新核验查阅日：${latestAccessed || '—'} (UTC+8) · 具体许可与引用规范以各一手仓库声明为准`
-  );
 }
 
 async function init() {
   bindEvents();
   try {
-    const res = await fetch(DATA_CSV_URL);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const csvText = await res.text();
+    const [csvRes, covRes] = await Promise.all([
+      fetch(DATA_CSV_URL),
+      fetch(COVERAGE_JSON_URL),
+    ]);
+    if (!csvRes.ok) throw new Error(`sources.csv HTTP ${csvRes.status}`);
+    if (!covRes.ok) throw new Error(`coverage.json HTTP ${covRes.status}`);
+
+    const [csvText, covData] = await Promise.all([csvRes.text(), covRes.json()]);
     state.items = parseCsv(csvText);
+    state.coverage = covData;
+    attachCoverage(state.items, covData);
     state.itemsById = new Map(state.items.map((item) => [item.id, item]));
 
-    updateKpiCounts();
+    updateSummaryCounts();
     renderFilterControls();
+    renderGapsView();
     renderResults();
 
-    if (window.location.hash === '#guide') {
-      switchView('guide', false);
+    const h = window.location.hash.replace(/^#/, '');
+    if (h === 'guide' || h === 'gaps') {
+      switchView(h, false);
     }
   } catch (err) {
     const errBanner = document.getElementById('load-error');
     if (errBanner) {
-      errBanner.textContent = `加载数据源失败（${err.message}），请确认站点通过 HTTP 服务运行且 data/sources.csv 可访问。`;
+      errBanner.textContent = `加载数据失败（${err.message}），请确认站点通过 HTTP 服务运行且数据文件可访问。`;
       errBanner.hidden = false;
     }
   }
