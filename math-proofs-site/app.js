@@ -1,4 +1,4 @@
-const ASSET_VERSION = '20261209-1';
+const ASSET_VERSION = '20261209-2';
 const DATA_CSV_URL = `./data/sources.csv?v=${ASSET_VERSION}`;
 const COVERAGE_JSON_URL = `./data/coverage.json?v=${ASSET_VERSION}`;
 const GUIDE_MD_URL = `./data/guide.md?v=${ASSET_VERSION}`;
@@ -23,6 +23,7 @@ const ARTIFACT_ORDER = [
 const EXPORT_HEADERS = [
   'id',
   'title',
+  'repo_name',
   'org_group',
   'org_name',
   'source_type',
@@ -257,12 +258,43 @@ function escapeCsvCell(val) {
   return s;
 }
 
+function extractGithubRepoName(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  try {
+    const u = new URL(rawUrl.trim());
+    const host = u.hostname.toLowerCase();
+    if (host !== 'github.com' && host !== 'www.github.com') return null;
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (parts.length < 2) return null;
+    const owner = parts[0];
+    const repo = parts[1].replace(/\.git$/i, '');
+    return `${owner}/${repo}`;
+  } catch {
+    return null;
+  }
+}
+
+function resolveRepoName(item) {
+  if (item.repo_name && item.repo_name.trim()) {
+    return item.repo_name.trim();
+  }
+  const repos = [];
+  for (const url of [item.primary_url, item.secondary_url]) {
+    const rn = extractGithubRepoName(url);
+    if (rn && !repos.some((x) => x.toLowerCase() === rn.toLowerCase())) {
+      repos.push(rn);
+    }
+  }
+  return repos.join(';');
+}
+
 function buildCsv(items) {
   const lines = [EXPORT_HEADERS.join(',')];
   for (const item of items) {
     const cov = item._cov || {};
     const record = {
       ...item,
+      repo_name: resolveRepoName(item),
       crawl_status: COVERAGE_LABELS[cov.status] || '',
       crawled_repos: cov.crawled_repos ?? 0,
       total_repos: cov.total_repos ?? 0,
