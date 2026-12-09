@@ -1,9 +1,9 @@
 # 前沿实验室数学证明原材料包（2021–2026，近期优先）
 
 > **入选门槛（源码过滤口径）**：本原材料包**仅收录实际提供公开源代码的数据来源**（包括 `.lean` 可机检证明脚本、`.lean`/`.thy`/`.v`/`.mm` 形式化题面源码，或 `.py`/`.sh` 等证明代理、校验器、构造程序与评测 harness 源码）；已严格剔除纯自然语言 PDF/TXT 公告、仅含自然语言日志与评审归档而无主体源码的基准，以及仅公开模型权重文件（safetensors/config）但未公开对应训练/推理/证明源代码仓库的条目（详见文末剔除清单）。  
-> **最新核查日期（`accessed_date_cst`）**：2026-12-07（UTC+8；首轮核查 `2026-12-04`，补录与源码核验更新于 `2026-12-07`，以下所有日期均已统一换算为东八区日期）  
-> **日期口径说明**：本报告与 `sources.csv` 严格区分三个时间字段——**发布/建仓日（`published_date`）**指 GitHub 仓库创建日或官方首次发布日；**最新提交/更新日（`latest_commit_date`）**指 GitHub 仓库最近一次推送日；**本次查阅日（`accessed_date_cst`）**如实记录该条目的实际人工/API 核验日期（`2026-12-04` 或 `2026-12-07`）。  
-> **覆盖范围**：共逐项核验并保留 **44** 项含公开源代码的一手原材料（2025–2026 近期条目 **36** 项 + 2021–2024 早期里程碑公开代码/语料 **8** 项），覆盖 **OpenAI（6）**、**Anthropic / Claude（7）**、**Google DeepMind（7）** 及 **其他代表性团队（24）**。  
+> **最新核查日期（`accessed_date_cst`）**：2026-12-09（UTC+8；首轮核查 `2026-12-04`，二轮查漏与源码过滤 `2026-12-07`，三轮流体/Yang–Mills/DeepMind 补录与 `openai/math` 刷新于 `2026-12-09`，以下所有日期均已统一换算为东八区日期）  
+> **日期口径说明**：本报告与 `sources.csv` 严格区分三个时间字段——**发布/建仓日（`published_date`）**指 GitHub 仓库创建日或官方首次发布日；**最新提交/更新日（`latest_commit_date`）**指 GitHub 仓库最近一次推送日；**本次查阅日（`accessed_date_cst`）**如实记录该条目的实际人工/API 核验日期（`2026-12-04`、`2026-12-07` 或 `2026-12-09`）。  
+> **覆盖范围**：共逐项核验并保留 **50** 项含公开源代码的一手原材料（2025–2026 近期条目 **42** 项 + 2021–2024 早期里程碑公开代码/语料 **8** 项），覆盖 **OpenAI（8）**、**Anthropic / Claude（10）**、**Google DeepMind（8）** 及 **其他代表性团队（24）**。  
 > **配套交付**：机器可读索引见 [`data/sources.csv`](./data/sources.csv)（与本文条目 ID、三类日期、分类、路径及许可完全同步）。
 
 ---
@@ -12,13 +12,13 @@
 
 为避免将纯自然语言证明文本、仅含 `sorry` 占位的形式化题面以及真正可由证明助手内核校验的形式证明混为一谈，本原材料包在“全部包含公开源代码”的基础上，采用四个正交维度与 **7 项互斥语义的材料类型标签**：
 
-| 维度 | 取值枚举与定义 | 统计分布（共 44 项） |
+| 维度 | 取值枚举与定义 | 统计分布（共 50 项） |
 |---|---|---|
-| **所属机构分组 (`org_group`)** | `OpenAI` / `Anthropic / Claude` / `Google DeepMind` / `其他代表性团队` | 6 / 7 / 7 / 24 |
-| **来源属性 (`source_type`)** | `官方` / `第三方` | 32 / 12 |
-| **表达模态 (`modality`)** | `形式化` / `自然语言` / `混合` | 33 / 3 / 8 |
-| **时期分组 (`era`)** | `2025-2026近期` / `早期里程碑(2021-2024)` | 36 / 8 |
-| **材料类型 (`artifact_types`，可多选)** | `可机检证明脚本`（Lean 4 等可机检完整证明）/ `自然语言证明文本`（随源码仓附带的 PDF/TeX/JSONL 证明输出）/ `形式化题面(含sorry)`（仅含陈述与 `sorry` 占位，不含完整证明集）/ `题库`（题目与标注语料）/ `代码`（求解器、Agent 底座、验证服务、Python 构造与评测脚本）/ `权重`（可下载模型参数）/ `评测`（评测框架、评分集、Comparator/SafeVerify 核验配置） | 评测 22、可机检证明脚本 21、形式化题面(含sorry) 21、代码 21、题库 17、自然语言证明文本 7、权重 7 |
+| **所属机构分组 (`org_group`)** | `OpenAI` / `Anthropic / Claude` / `Google DeepMind` / `其他代表性团队` | 8 / 10 / 8 / 24 |
+| **来源属性 (`source_type`)** | `官方` / `第三方` | 34 / 16 |
+| **表达模态 (`modality`)** | `形式化` / `自然语言` / `混合` | 37 / 3 / 10 |
+| **时期分组 (`era`)** | `2025-2026近期` / `早期里程碑(2021-2024)` | 42 / 8 |
+| **材料类型 (`artifact_types`，可多选)** | `可机检证明脚本`（Lean 4 等可机检完整证明）/ `自然语言证明文本`（随源码仓附带的 PDF/TeX/JSONL 证明输出）/ `形式化题面(含sorry)`（仅含陈述与 `sorry` 占位，不含完整证明集）/ `题库`（题目与标注语料）/ `代码`（求解器、Agent 底座、验证服务、Python 构造与评测脚本）/ `权重`（可下载模型参数）/ `评测`（评测框架、评分集、Comparator/SafeVerify 核验配置） | 可机检证明脚本 27、评测 27、形式化题面(含sorry) 25、代码 24、题库 17、自然语言证明文本 9、权重 7 |
 
 ### 2025–2026 关键观察（基于一手公开产物）
 
@@ -28,40 +28,45 @@
 
 ---
 
-## 二、最值得先取用的 11 项核心原材料（Quick-Start 清单）
+## 二、最值得先取用的 14 项核心原材料（Quick-Start 清单）
 
 | 优先级 | ID | 机构 | 官方/第三方 | 模态 | 材料类型 | 发布/建仓日 | 最新提交/更新日 (UTC+8) | 许可 | 推荐首取理由 |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `ant-rh-grh-lean` | Anthropic (Alpöge / Sernau et al.) | 官方 | 形式化 | 可机检证明脚本;形式化题面(含sorry);评测 | 2026-11-26 | 2026-11-26 | Apache-2.0 | 基于 Levent Alpöge 与 Claude 于 2026-11-20 发布的黎曼猜想与狄利克雷 L-函数 GRH 证明，经 Anthropic 同事压缩为约 30 万行可读版与 7.6 万行精简版，普通工作站（12 核/24GB）即可编译复核（需注意：目前仅通过机器形式校验，无人类可读论文）。 |
 | 2 | `ant-formal-math` | Anthropic | 官方 | 混合 | 可机检证明脚本;自然语言证明文本;形式化题面(含sorry);评测 | 2026-08-07 | 2026-12-03 | Apache-2.0 | 6 个独立 Lake 前沿研究项目（含 8 月的 ζ 零点 67.25% 下界 `zeta23/` 与 12 月新并入的 `isp-hilbert-spaces/`），每项均将论文、`Statement.lean`、`Challenge.lean`、`Solution.lean` 与 `comparator.json` 清晰分层，便于分模块编译与陈述审计。 |
-| 3 | `oai-ten-proofs` | OpenAI | 官方 | 形式化 | 可机检证明脚本;形式化题面(含sorry);评测 | 2026-08-06 | 2026-08-06 | Apache-2.0 | 10 项数学/TCS 前沿定理的 Lean 4.32.0 可机检证明证书（含 Erdős 146/180/183）及独立 `ComparatorChallenges/` 挑战题面，可按单模块构建复核。 |
-| 4 | `oai-math` | OpenAI | 官方 | 混合 | 自然语言证明文本;可机检证明脚本;形式化题面(含sorry);评测 | 2026-10-07 | 2026-11-25 | Apache-2.0 | 当前公开体量较大的研究级数学原始语料（730 篇手稿 / 375 家族，约 42% 顶层结果附 Lean 4 可机检证明与 10 份推理摘要）。 |
-| 5 | `gdm-superhuman` | Google DeepMind | 官方 | 混合 | 题库;形式化题面(含sorry);可机检证明脚本;自然语言证明文本;评测 | 2025-10-30 | 2026-12-03 | Apache-2.0 / CC-BY-4.0 | 同时汇总 **IMO-Bench**（题库、评分集与 Lean 4.27 形式化题面）、**LEAP** 可机检 Lean 4 证明（`leap/solutions/`）及 **Aletheia** 自然语言研究证明（`aletheia/`）。 |
-| 6 | `gdm-formal-conjectures` | Google DeepMind | 官方 | 形式化 | 形式化题面(含sorry);题库;代码;评测 | 2025-05-12 | 2026-12-04 | Apache-2.0 | 持续高频维护的 2,615+ 条 Lean 4 形式化陈述库（含 1,029+ 条尚未公开标准解答的开放猜想与冻结评测子集，有助于降低评测污染风险）。 |
-| 7 | `leanfro-comparator-eval` | Lean FRO | 官方 | 形式化 | 代码;评测;形式化题面(含sorry) | 2025-06-06 | 2026-12-05 | Apache-2.0 | 2026 年形式证明审计的底层标准组件：沙箱化裁决器 `comparator`（被 Anthropic、OpenAI、Palomar、GRH 广泛采用）与官方高难形式化评测榜单 `lean-eval`。 |
-| 8 | `axiom-cfsg` | Axiom Math | 官方 | 形式化 | 可机检证明脚本;评测 | 2026-10-27 | 2026-12-02 | Apache-2.0 | 有限单群分类定理（CFSG）的零 `sorry` Lean 4 形式证明仓库（需同步审视其依赖的 `TauCeti` AI 生成群定义库）。 |
-| 9 | `ant-flt` | Anthropic | 官方 | 形式化 | 可机检证明脚本;评测 | 2026-09-04 | 2026-09-24 | Apache-2.0 | Anthropic 公布的费马大定理端到端 Lean 4.33.1 可机检证明（约 1,300 万行 / 29,500 中间定理），经 Lean 内核、Comparator 与 nanoda 三重校验，适合研究大规模形式工程。 |
-| 10 | `ds-math-v2` | DeepSeek | 官方 | 自然语言 | 权重;自然语言证明文本;代码;评测 | 2025-11-27 | 2025-12-01 | Apache-2.0 | 公开 44.6KB Python 自验证评测编排源码（`inference/main.py` 等）、685B Apache-2.0 权重与 IMO 2025 / CMO 2024 / Putnam 2024 / IMO-ProofBench 全量输出。 |
-| 11 | `axiom-putnam2025` | Axiom Math | 官方 | 形式化 | 可机检证明脚本;评测 | 2025-12-20 | 2026-01-10 | MIT | Putnam 2025 全部 12 题（A1–B6）Lean 4.21.0 可机检证明 + `SafeVerify.lean` 校验器，一行 `lake run verify` 即可核验，MIT 许可易于复用。 |
+| 3 | `oai-navier-stokes-euler` | OpenAI | 官方 | 形式化 | 可机检证明脚本;形式化题面(含sorry);评测 | 2026-09-08 | 2026-09-10 | Apache-2.0 | 带光滑紧支撑外力 3D Navier–Stokes（Clay 备选方案 C/D）与无外力 3D Euler 爆破的完整 Lean 4.34.0-rc2 源码（约 33.7 MB），已获第三方多内核重编（注意不解决无外力 NS A/B，且手稿细节仍有学术争议）。 |
+| 4 | `oai-yang-mills` | OpenAI & Yang–Mills Group | 第三方 | 形式化 | 可机检证明脚本;形式化题面(含sorry);评测;代码 | 2026-11-11 | 2026-11-25 | Apache-2.0 | 独立评估组公开的 OpenAI 4D 纯 Yang–Mills 存在性 Lean 4 构造（约 64.8 MB Lean）与评估报告，验证 Wilson 格点标度极限满足 OS/Wightman 公理（明确不含 mass gap）。 |
+| 5 | `oai-ten-proofs` | OpenAI | 官方 | 形式化 | 可机检证明脚本;形式化题面(含sorry);评测 | 2026-08-06 | 2026-08-06 | Apache-2.0 | 10 项数学/TCS 前沿定理的 Lean 4.32.0 可机检证明证书（含 Erdős 146/180/183）及独立 `ComparatorChallenges/` 挑战题面，可按单模块构建复核。 |
+| 6 | `oai-math` | OpenAI | 官方 | 混合 | 自然语言证明文本;可机检证明脚本;形式化题面(含sorry);评测 | 2026-10-07 | 2026-12-05 | Apache-2.0 | 当前公开体量较大的研究级数学原始语料（730+ 篇手稿 / 375+ 家族，约 42% 含 Lean 4 形式化，内含 Sogge 局部光滑 Family 079、ETH 证伪 Family 378 与 12-05 新增 6 篇怪异四维球面形式化）。 |
+| 7 | `gdm-formal-papers` | Google DeepMind | 官方 | 形式化 | 可机检证明脚本;代码;评测 | 2026-12-05 | 2026-12-09 | Apache-2.0 | Google DeepMind 于 2026-12-05 新开源的 AI 生成数学与计算机论文 Lean 4 形式化开放合集与共享基础库 `PaperLib`（约 2.2 GB Lean 源码）。 |
+| 8 | `gdm-superhuman` | Google DeepMind | 官方 | 混合 | 题库;形式化题面(含sorry);可机检证明脚本;自然语言证明文本;评测 | 2025-10-30 | 2026-12-03 | Apache-2.0 / CC-BY-4.0 | 同时汇总 **IMO-Bench**（题库、评分集与 Lean 4.27 形式化题面）、**LEAP** 可机检 Lean 4 证明（`leap/solutions/`）及 **Aletheia** 自然语言研究证明（`aletheia/`）。 |
+| 9 | `gdm-formal-conjectures` | Google DeepMind | 官方 | 形式化 | 形式化题面(含sorry);题库;代码;评测 | 2025-05-12 | 2026-12-04 | Apache-2.0 | 持续高频维护的 2,615+ 条 Lean 4 形式化陈述库（含 1,029+ 条尚未公开标准解答的开放猜想与冻结评测子集，有助于降低评测污染风险）。 |
+| 10 | `leanfro-comparator-eval` | Lean FRO | 官方 | 形式化 | 代码;评测;形式化题面(含sorry) | 2025-06-06 | 2026-12-05 | Apache-2.0 | 2026 年形式证明审计的底层标准组件：沙箱化裁决器 `comparator`（被 Anthropic、OpenAI、Palomar、GRH 广泛采用）与官方高难形式化评测榜单 `lean-eval`。 |
+| 11 | `axiom-cfsg` | Axiom Math | 官方 | 形式化 | 可机检证明脚本;评测 | 2026-10-27 | 2026-12-02 | Apache-2.0 | 有限单群分类定理（CFSG）的零 `sorry` Lean 4 形式证明仓库（需同步审视其依赖的 `TauCeti` AI 生成群定义库）。 |
+| 12 | `ant-flt` | Anthropic | 官方 | 形式化 | 可机检证明脚本;评测 | 2026-09-04 | 2026-09-24 | Apache-2.0 | Anthropic 公布的费马大定理端到端 Lean 4.33.1 可机检证明（约 1,300 万行 / 29,500 中间定理），经 Lean 内核、Comparator 与 nanoda 三重校验，适合研究大规模形式工程。 |
+| 13 | `ds-math-v2` | DeepSeek | 官方 | 自然语言 | 权重;自然语言证明文本;代码;评测 | 2025-11-27 | 2025-12-01 | Apache-2.0 | 公开 44.6KB Python 自验证评测编排源码（`inference/main.py` 等）、685B Apache-2.0 权重与 IMO 2025 / CMO 2024 / Putnam 2024 / IMO-ProofBench 全量输出。 |
+| 14 | `axiom-putnam2025` | Axiom Math | 官方 | 形式化 | 可机检证明脚本;评测 | 2025-12-20 | 2026-01-10 | MIT | Putnam 2025 全部 12 题（A1–B6）Lean 4.21.0 可机检证明 + `SafeVerify.lean` 校验器，一行 `lake run verify` 即可核验，MIT 许可易于复用。 |
 
 ---
 
-## 三、分机构逐项核验清单（本次查阅日：`2026-12-04` / 新增项 `2026-12-07` UTC+8）
+## 三、分机构逐项核验清单（本次查阅日：`2026-12-04` / `2026-12-07` / `2026-12-09` UTC+8）
 
-### 3.1 OpenAI（6 项：近期 3 项 + 早期里程碑 3 项；已剔除纯自然语言 PDF/TXT `oai-first-proof` 与 `oai-imo-2025`）
+### 3.1 OpenAI（8 项：近期 5 项 + 早期里程碑 3 项；已剔除纯自然语言 PDF/TXT `oai-first-proof` 与 `oai-imo-2025`）
 
 | ID | 名称与一手链接 | 官方/第三方 | 模态 | 材料类型 | 发布/建仓日 | 最新提交/更新日 (UTC+8) | 许可协议 | 关键文件路径 | 可复现边界与注意事项 |
 |---|---|---|---|---|---|---|---|---|---|
-| `oai-math` | [openai/math](https://github.com/openai/math) | 官方 | 混合 | 自然语言证明文本;可机检证明脚本;形式化题面(含sorry);评测 | 2026-10-07 | 2026-11-25 | Apache-2.0 | `CONTENTS.md`, `overview.pdf`, `preprints/`, `reasoning_traces/`, `lean/OAI.lean`, `lean/OAI/`, `lean/formalization.yaml`, `lean/ComparatorChallenges/` | 生成模型为内部未公开模型（平均每题约 3 小时思考算力），无法复现生成过程；约 42% 顶层结果含 Lean 4 可机检证明与 Comparator 挑战题面，其余约 58% 为未形式化自然语言手稿，官方明确界定为原始研究数据，可能含错。 |
+| `oai-math` | [openai/math](https://github.com/openai/math) | 官方 | 混合 | 自然语言证明文本;可机检证明脚本;形式化题面(含sorry);评测 | 2026-10-07 | 2026-12-05 | Apache-2.0 | `CONTENTS.md`, `overview.pdf`, `preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/`, `reasoning_traces/`, `lean/OAI/`, `lean/docs/079.md`, `lean/docs/378.md`, `lean/ComparatorChallenges/LocalSmoothing.lean` | 生成模型为内部未公开模型（平均每题约 3 小时思考算力），无法复现生成过程；约 42% 顶层结果含 Lean 4 可机检证明与 Comparator 挑战题面——显式包含**任意维度 Sogge 局部光滑猜想（Family 079）**、**ETH 证伪（Family 378）**及 **2026-12-05 新增 6 篇怪异四维球面形式化**；其余约 58% 为未形式化手稿，独立核验仍开放且可能含错。 |
 | `oai-ten-proofs` | [openai/ten-proofs](https://github.com/openai/ten-proofs)（[官方博客](https://openai.com/index/ten-advances-in-mathematics/) / [论文 PDF](https://cdn.openai.com/pdf/ten-proofs-oai.pdf)） | 官方 | 形式化 | 可机检证明脚本;形式化题面(含sorry);评测 | 2026-08-06 | 2026-08-06 | Apache-2.0 | `All.lean`, `SpherePacking.lean`, `MetricCodes.lean`, `NonSoficGroup.lean`, `ConnesRigidity.lean`, `Permanent.lean`, `QuantumParallelRepetition.lean`, `GapCVP.lean`, `EhrhartVolumeInequality.lean`, `MulticolorTriangleRamsey.lean`, `CompactnessAndDegeneracy.lean`, `ComparatorChallenges/` | 闭源模型生成；固定 Lean 4.32.0 + Mathlib，可按锁定工具链执行 `lake build` 与 Comparator 校验，但单文件 125KB–5.3MB 编译耗内存，且须人工审计 `ComparatorChallenges/` 陈述与论文语义一致性。 |
 | `oai-prm800k` | [openai/prm800k](https://github.com/openai/prm800k) | 官方 | 自然语言 | 题库;评测;代码 | 2023-04-14 | 2023-06-02 | MIT | `prm800k/data/`, `prm800k/grading/`, `setup.py` | **早期里程碑（已归档）**；公开 Python 评测与标准化源码（`grader.py`、`math_normalize.py`）及 80 万条 MATH 步骤级人工标注，不含 GPT-4 / PRM 权重。 |
 | `oai-minif2f` | [openai/miniF2F](https://github.com/openai/miniF2F)（[arXiv:2109.00110](https://arxiv.org/abs/2109.00110)） | 官方 | 形式化 | 形式化题面(含sorry);题库;评测 | 2021-05-04 | 2023-08-16 | Apache-2.0 (Lean/Isabelle) / MIT (Metamath) / FreeBSD (HOL Light) | `lean/src/valid.lean`, `lean/src/test.lean`, `isabelle/`, `metamath/`, `hollight/`, `leanpkg.toml` | **早期里程碑（已归档）**；主体为形式化题面（多以 `sorry` 占位，仅附少量示例证明），Lean 部分停留在 Lean 3，且测试集在 2026 年前沿系统已接近饱和，部分题面存在已知瑕疵。 |
 | `oai-gsm8k` | [openai/grade-school-math](https://github.com/openai/grade-school-math) | 官方 | 自然语言 | 题库;代码 | 2021-10-21 | 2024-01-21 | MIT | `grade_school_math/data/`, `grade_school_math/calculator.py`, `grade_school_math/train.py` | **早期里程碑（已归档）**；8.5K 小学算术应用题与验证器基线代码，属算术多步推理而非高等定理证明，现已饱和。 |
 | `oai-plby-lean-proofs` | [plby/lean-proofs](https://github.com/plby/lean-proofs)（Boris Alexeev，OpenAI 研究员个人仓） | 第三方（研究员个人仓） | 形式化 | 可机检证明脚本 | 2025-11-23 | 2026-11-13 | 未附 LICENSE | `src/latest/`, `ErdosProblems/`, `HundredTheorems/`, `Arxiv/`, `BorisBukh/`, `MathOverflow/`, `data/sources.yaml` | 混合收录 ChatGPT/OpenAI 模型与 Harmonic Aristotle 辅助产出的 Erdős 问题及 Wiedijk 100 定理证明（逐题归属见 `data/sources.yaml`）；全量构建耗时数小时且未附开源许可。 |
+| `oai-navier-stokes-euler` | [openai/NavierStokesAndEuler](https://github.com/openai/NavierStokesAndEuler)（[官方博客](https://openai.com/index/navier-stokes-solution/)） | 官方 | 形式化 | 可机检证明脚本;形式化题面(含sorry);评测 | 2026-09-08 | 2026-09-10 | Apache-2.0 | `NavierStokes.lean`, `NavierStokes/`, `Euler.lean`, `Euler/`, `ComparatorChallenges/`, `formalization.yaml` | 闭源内部系统生成（GPT-6 Astra 形式化）；约 33.7 MB Lean 4.34.0-rc2 源码，已获第三方（`FuturePresentLabs/ns-verify`、`rayman813`）独立复现 Lean 内核、Comparator 与 nanoda 校验，仅用三大标准公理；仅覆盖带光滑紧支撑外力的 Clay 备选方案 (C)(D) 与无外力 3D Euler，**不解决无外力 NS (A)(B)**，且后续讨论对手稿压力通量估计及手稿/代码对应关系存争议。 |
+| `oai-yang-mills` | [yang-mills-group/YM](https://github.com/yang-mills-group/YM)（副仓：[yang-mills-group/OpenAI-YM-20261028](https://github.com/yang-mills-group/OpenAI-YM-20261028)） | 第三方（独立评估组） | 形式化 | 可机检证明脚本;形式化题面(含sorry);评测;代码 | 2026-11-11 | 2026-11-25 | Apache-2.0 | `submissions/`, `docs/assessment-1.pdf`, `OpenAI-YM-20261028:Challenge.lean,Solution.lean,Construction.lean,Verify.lean` | 独立评估组公开的 OpenAI 2026-10-28 4D 纯 Yang–Mills 存在性 Lean 4 源码（约 64.8 MB Lean + 105 KB Python）与首份评估报告，干净重编与 Comparator 通过，验证 4D Wilson 格点标度极限满足 OS/Wightman 公理；**明确不含 mass gap 证明，亦未证明无限体积极限唯一性**，OpenAI 非形式手稿未公开。 |
 
 ---
 
-### 3.2 Anthropic / Claude（7 项：官方 3 项 + 第三方 Claude 生态与社区验证 4 项）
+### 3.2 Anthropic / Claude（10 项：官方 3 项 + 第三方 Claude 生态与合作验证 7 项）
 
 > **关于黎曼 ζ 函数相关两项成果的区分说明**：Anthropic 团队在 2026 年先后发布了两项与黎曼 ζ 函数密切相关的独立成果——（1）**2026 年 8 月**在 `anthropics/formal-math/zeta23/` 发布的 `arXiv:2608.13637`（Alpöge & Furman，证明至少 **67.25%** 非平凡零点为单零点且在临界线上，属于部分下界推进，并非黎曼猜想本体）；（2）**2026 年 11 月 20 日** Anthropic 数学家 Levent Alpöge 与 Claude 合作发布的**黎曼猜想与狄利克雷 L-函数广义黎曼猜想（GRH）Lean 4 形式化证明**（原版约 1,740 万行/175,187 模块，后由 Anthropic 同事压缩至 `lsernau/grh-lean`，并由 Lean 社区持续维护于 `leanprover-community/riemann-hypothesis`）。
 
@@ -74,10 +79,13 @@
 | `ant-prove2me` | [prove2me/prove2me_workspace](https://github.com/prove2me/prove2me_workspace)（[arXiv:2608.28433](https://arxiv.org/abs/2608.28433)） | 第三方（哥大 Tianyi Peng 团队） | 形式化 | 代码;评测 | 2026-07-04 | 2026-12-04 | 未附 LICENSE | `SKILL.md`, `Definitions/`, `Theorems/`, `Solutions/`, `scripts/`, `references/`, `examples/` | Anthropic 完成 FLT 时采用的开源多智能体协作底座；本身不含模型权重，需自配 LLM API 与 Lean 4 环境，仓库未显式附带开源许可证，商用复用前须确认授权。 |
 | `ant-archon-fp` | [frenzymath/Archon-FirstProof-Results](https://github.com/frenzymath/Archon-FirstProof-Results) | 第三方（北大 BICMR FrenzyMath） | 形式化 | 可机检证明脚本 | 2026-03-02 | 2026-03-04 | Apache-2.0 | `FirstProof.lean`, `FirstProof/FirstProof4/`, `FirstProof/FirstProof6/`, `HUMAN_INTERACTION_RECORD.md`, `lean-toolchain`, `lakefile.toml` | 基于 Claude Code 的自主形式化 Agent 产物；公开零 `sorry` Lean 4.28.0 证明（P4 约 8,800 行、P6 约 3,200 行）与交互记录，未公开 Archon 完整源码，形式陈述需对照 First Proof 原题核验。 |
 | `numina-lean-agent` | [project-numina/numina-lean-agent](https://github.com/project-numina/numina-lean-agent)（[arXiv:2601.14027](https://arxiv.org/abs/2601.14027)） | 第三方（Project Numina） | 形式化 | 代码;可机检证明脚本;评测 | 2026-01-20 | 2026-07-09 | 未附 LICENSE | `CLAUDE.md`, `NuminaLeanAgent.pdf`, `prompts/`, `skills/`, `scripts/`, `config/`, `leanproblems/`, `example_run.sh` | 基于 Claude Code 构建的开源形式证明智能体（据论文完成全部 12/12 道 Putnam 2025 与 Effective Brascamp–Lieb 不等式论文级形式化）；需自备 Claude API 与 Lean 4 环境，仓库根目录未附开源许可。 |
+| `ant-buckmaster-fluid-lean` | [tristanbuckmaster/fluid_lean](https://github.com/tristanbuckmaster/fluid_lean)（独立复核：[FuturePresentLabs/ns-verify](https://github.com/FuturePresentLabs/ns-verify)） | 第三方（NYU + Anthropic 研究员） | 形式化 | 可机检证明脚本;形式化题面(含sorry);评测 | 2026-09-08 | 2026-09-08 | 未附 LICENSE | `euler-blowup/`, `boussinesq-blowup/`, `affinecore/` | Buckmaster（NYU）与 Alpöge（Anthropic）借助内部 Anthropic 模型完成的带光滑外力 3D Euler、Boussinesq 与 IPM 爆破 Lean 4.32.2 源码（约 116.9 MB Lean）；已获 `ns-verify` 独立重编与三公理审计，未附开源许可。 |
+| `ant-buckmaster-navier-stokes` | [tristanbuckmaster/navier-stokes](https://github.com/tristanbuckmaster/navier-stokes) | 第三方（Anthropic 研究员 + NYU） | 混合 | 可机检证明脚本;自然语言证明文本;形式化题面(含sorry);评测 | 2026-11-20 | 2026-11-20 | 未附 LICENSE | `paper/finite-time-blow-up-navier-stokes.pdf`, `lean/README.md`, `lean/NOTICE`, `lean/Breakdown/`, `lean/Solution.lean` | 面向无外力 3D NS 爆破的 79 页论文与 Lean 4.33.1 形式化（约 34.2 MB Lean）；**关键边界：128 位 Arb/FLINT 区间算术数值证书与计算验证代码尚未入本仓，且 2026-11-20 最后补丁入仓前未重新完整构建，未附开源许可**。 |
+| `ant-sussman-ym-balaban` | [ethanwsussman/Yang--Mills-LLM-experiment](https://github.com/ethanwsussman/Yang--Mills-LLM-experiment) | 第三方（Northwestern + Anthropic 研究员） | 混合 | 可机检证明脚本;自然语言证明文本;代码 | 2026-10-06 | 2026-11-21 | 未附 LICENSE | `YM4 Lean/`, `YM4/`, `YM3/`, `QED3/`, `QCD3/`, `README.md` | **明确标注为施工中/未审校实验仓（Under construction）**：由 Claude 沿 Balaban 纲领探索 QED3/YM3/YM4（约 130.6 MB Lean + 71.7 MB TeX）；README 声明未经审校且 YM4 未完成，不可视为已核验证明，未附开源许可。 |
 
 ---
 
-### 3.3 Google DeepMind（7 项：近期 5 项 + 早期里程碑 2 项；已剔除纯自然语言 PDF `gdm-imo-2025-pdf`）
+### 3.3 Google DeepMind（8 项：近期 6 项 + 早期里程碑 2 项；已剔除纯自然语言 PDF `gdm-imo-2025-pdf`）
 
 | ID | 名称与一手链接 | 官方/第三方 | 模态 | 材料类型 | 发布/建仓日 | 最新提交/更新日 (UTC+8) | 许可协议 | 关键文件路径 | 可复现边界与注意事项 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -88,6 +96,7 @@
 | `gdm-alphageometry` | [google-deepmind/alphageometry](https://github.com/google-deepmind/alphageometry) | 官方 | 形式化 | 代码;题库 | 2023-10-10 | 2026-01-14 | Apache-2.0 | `alphageometry.py`, `dd.py`, `ar.py`, `ddar.py`, `defs.txt`, `rules.txt`, `examples.txt`, `imo_ag_30.txt`, `jgex_ag_231.txt`, `run.sh` | **早期里程碑**；开源符号+神经推理代码、150M 权重下载脚本及几何基准题库，不含 1 亿合成训练数据生成管线。 |
 | `gdm-funsearch` | [google-deepmind/funsearch](https://github.com/google-deepmind/funsearch) | 官方 | 混合 | 代码 | 2023-11-23 | 2024-02-05 | Apache-2.0 | `cap_set/`, `admissible_set/`, `corner_free_set/`, `cyclic_graphs/`, `bin_packing/`, `implementation/` | **早期里程碑**；公开演化搜索骨架与可运行验证的 Python 数学构造程序（属程序化构造代码，非证明助手脚本或自然语言证明），需自接 LLM 采样器与安全沙箱。 |
 | `gdm-leap-cli` | [billkunghappy/LEAP-CLI](https://github.com/billkunghappy/LEAP-CLI)（[LEAP arXiv:2606.03303](https://arxiv.org/abs/2606.03303)） | 第三方（LEAP 论文一作个人仓） | 形式化 | 代码 | 2026-10-15 | 2026-10-28 | Apache-2.0 | `leap/`, `docs/`, `packaging/`, `tests/`, `pyproject.toml` | 由 DeepMind LEAP 一作 Po-Nien Kung 开源并获 `superhuman/leap/README.md` 官方引荐，支持在 Claude Code / Codex / Antigravity 内运行 AND-OR DAG 形式证明工作流；不含 DeepMind 模型权重。 |
+| `gdm-formal-papers` | [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers)（年份分仓：[formal-papers-2026](https://github.com/google-deepmind/formal-papers-2026)） | 官方 | 形式化 | 可机检证明脚本;代码;评测 | 2026-12-05 | 2026-12-09 | Apache-2.0 | `PaperLib.lean`, `PaperLib/`, `annotations/`, `formalization.yaml`, `scripts/`, `lakefile.toml` | Google DeepMind 2026-12-05 开源的 AI 生成数学与计算机论文 Lean 4 形式化开放合集与共享库 `PaperLib`（约 2.2 GB Lean + 1.2 MB Python），构建于 Mathlib/TauCeti/cslib 之上；官方明确其策展标准低于 Mathlib，复用定义仍须人工核对。 |
 
 ---
 

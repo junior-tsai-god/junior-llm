@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>前沿实验室数学证明源码库与爬取覆盖（2021–2026）</title>
-  <meta name="description" content="覆盖 OpenAI、Anthropic / Claude、Google DeepMind 及代表性团队的 44 项公开源码数学证明原材料与 54 个 GitHub 仓库爬取覆盖追踪，支持多维筛选、缺口速览、CSV 下载与取用指南。" />
+  <meta name="description" content="覆盖 OpenAI、Anthropic / Claude、Google DeepMind 及代表性团队的 50 项公开源码数学证明原材料与 63 个 GitHub 仓库爬取覆盖追踪，支持多维筛选、缺口速览、CSV 下载与取用指南。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Cpath d='M20 16v32M20 32h26' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css?v=20261208-1" />
+  <link rel="stylesheet" href="./styles.css?v=20261209-1" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -18,7 +18,7 @@
           <span class="brand-mark" aria-hidden="true">⊢</span>
           <span class="brand-text">
             <span class="brand-title">前沿数学证明源码库</span>
-            <span class="brand-sub">44 项源码条目 · 爬取覆盖追踪</span>
+            <span class="brand-sub" id="brand-sub-text">50 项源码条目 · 爬取覆盖追踪</span>
           </span>
         </a>
       </div>
@@ -26,11 +26,11 @@
       <nav class="main-nav" aria-label="主导航">
         <button type="button" class="nav-tab is-active" data-view="catalog" id="tab-catalog" aria-controls="view-catalog" aria-selected="true">
           源码目录
-          <span class="nav-count" id="nav-total-count">44</span>
+          <span class="nav-count" id="nav-total-count">50</span>
         </button>
         <button type="button" class="nav-tab" data-view="gaps" id="tab-gaps" aria-controls="view-gaps" aria-selected="false">
           待补爬与滞后
-          <span class="nav-count nav-count-warn" id="nav-gaps-count">5+12</span>
+          <span class="nav-count nav-count-warn" id="nav-gaps-count">8+11</span>
         </button>
         <button type="button" class="nav-tab" data-view="guide" id="tab-guide" aria-controls="view-guide" aria-selected="false">
           取用指南
@@ -38,7 +38,7 @@
       </nav>
 
       <div class="header-actions">
-        <a class="btn btn-outline btn-sm" href="./data/sources.csv?v=20261208-1" download="math-proofs-sources.csv" id="header-download-csv">
+        <a class="btn btn-outline btn-sm" href="./data/sources.csv?v=20261209-1" download="math-proofs-sources.csv" id="header-download-csv">
           <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15.5h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -57,8 +57,8 @@
         <div class="hero-top">
           <div class="hero-copy">
             <div class="hero-meta-row">
-              <span class="meta-pill meta-pill-accent" id="hero-snapshot-date">覆盖统计基准：2026-12-07 UTC+8</span>
-              <span class="meta-pill" id="hero-total-pill">44 项公开源码 · 54 个去重 GitHub 仓</span>
+              <span class="meta-pill meta-pill-accent" id="hero-snapshot-date">覆盖统计基准：2026-12-09 UTC+8</span>
+              <span class="meta-pill" id="hero-total-pill">50 项公开源码 · 63 个去重 GitHub 仓</span>
             </div>
             <h1 id="catalog-heading" class="hero-title">前沿实验室数学证明源码库</h1>
             <p class="hero-desc">
@@ -67,7 +67,7 @@
           </div>
           <div class="hero-cta">
             <button type="button" class="btn btn-primary btn-sm" id="hero-open-gaps">
-              查看待补爬 5 仓与滞后清单
+              查看待补爬 8 仓与滞后清单
             </button>
             <button type="button" class="btn btn-secondary btn-sm" id="hero-open-guide">
               阅读取用指南与样本
@@ -80,34 +80,34 @@
           <div class="coverage-bar-row">
             <div class="coverage-bar-label">
               <strong>GitHub 仓入库覆盖率</strong>
-              <span id="cov-bar-text">54 仓中 49 已入库（90.7%），总归档 11.51 GiB · 44 条目：39 全命中 / 1 部分命中 / 4 未命中</span>
+              <span id="cov-bar-text">63 仓中 55 已入库（87.3%），总归档 12.33 GiB · 50 条目：43 全命中 / 2 部分命中 / 5 未命中</span>
             </div>
-            <span class="coverage-rate-badge" id="cov-rate-badge">90.7%</span>
+            <span class="coverage-rate-badge" id="cov-rate-badge">87.3%</span>
           </div>
-          <div class="coverage-progress" role="progressbar" aria-valuenow="90.7" aria-valuemin="0" aria-valuemax="100" aria-label="仓库入库覆盖率">
-            <div class="coverage-progress-fill" id="cov-progress-fill" style="width: 90.7%"></div>
+          <div class="coverage-progress" id="cov-progress-bar" role="progressbar" aria-valuenow="87.3" aria-valuemin="0" aria-valuemax="100" aria-label="仓库入库覆盖率">
+            <div class="coverage-progress-fill" id="cov-progress-fill" style="width: 87.3%"></div>
           </div>
 
           <div class="kpi-grid" aria-label="覆盖与分类指标（点击可快速筛选）">
             <button type="button" class="kpi-card kpi-card-ok" data-quick-filter="crawled">
               <span class="kpi-label">已入库仓库 / 全命中条目</span>
-              <span class="kpi-value"><span id="kpi-crawled-repos">49</span><span class="kpi-denom">/54 仓</span></span>
-              <span class="kpi-note" id="kpi-items-breakdown">39 全命中 · 1 部分 · 4 未命中</span>
+              <span class="kpi-value"><span id="kpi-crawled-repos">55</span><span class="kpi-denom" id="kpi-total-repos-denom">/63 仓</span></span>
+              <span class="kpi-note" id="kpi-items-breakdown">43 全命中 · 2 部分 · 5 未命中</span>
             </button>
             <button type="button" class="kpi-card kpi-card-danger" data-quick-filter="missing_or_partial">
               <span class="kpi-label">待补爬缺口</span>
-              <span class="kpi-value"><span id="kpi-missing-repos">5</span><span class="kpi-denom"> 仓</span></span>
-              <span class="kpi-note">4 未入库 + 1 部分入库条目</span>
+              <span class="kpi-value"><span id="kpi-missing-repos">8</span><span class="kpi-denom"> 仓</span></span>
+              <span class="kpi-note" id="kpi-missing-note">5 未入库 + 2 部分入库条目</span>
             </button>
             <button type="button" class="kpi-card kpi-card-warn" data-quick-filter="refresh">
               <span class="kpi-label">滞后 &gt;30 天（需刷新）</span>
-              <span class="kpi-value"><span id="kpi-stale-repos">12</span><span class="kpi-denom"> 仓</span></span>
-              <span class="kpi-note" id="kpi-refresh-note">涉及 11 条目，点击筛选</span>
+              <span class="kpi-value"><span id="kpi-stale-repos">11</span><span class="kpi-denom"> 仓</span></span>
+              <span class="kpi-note" id="kpi-refresh-note">涉及 10 条目，点击筛选</span>
             </button>
             <button type="button" class="kpi-card kpi-card-highlight" data-quick-filter="starter">
               <span class="kpi-label">推荐首取核心</span>
-              <span class="kpi-value"><span id="kpi-starter">11</span><span class="kpi-denom">/44 项</span></span>
-              <span class="kpi-note" id="kpi-meta-note">近期 36 · 官方 32 · 第三方 12</span>
+              <span class="kpi-value"><span id="kpi-starter">14</span><span class="kpi-denom" id="kpi-total-items-denom">/50 项</span></span>
+              <span class="kpi-note" id="kpi-meta-note">近期 42 · 官方 34 · 第三方 16</span>
             </button>
           </div>
         </div>
@@ -115,10 +115,10 @@
         <!-- 紧凑待补爬速览条 -->
         <div class="gap-strip" id="gap-strip">
           <div class="gap-strip-head">
-            <span class="gap-strip-title">待补爬 5 仓速览</span>
+            <span class="gap-strip-title" id="gap-strip-title">待补爬 8 仓速览</span>
             <div class="gap-strip-repos" id="gap-strip-repos"></div>
           </div>
-          <button type="button" class="gap-strip-more" id="gap-strip-btn">全部缺口与 12 滞后仓 →</button>
+          <button type="button" class="gap-strip-more" id="gap-strip-btn">全部缺口与 11 滞后仓 →</button>
         </div>
       </div>
 
@@ -190,7 +190,7 @@
             <span class="filter-label">快速限定</span>
             <label class="toggle-chip" for="filter-starter-only">
               <input type="checkbox" id="filter-starter-only" />
-              <span class="toggle-chip-text" id="starter-toggle-label">仅看推荐首取（11 项）</span>
+              <span class="toggle-chip-text" id="starter-toggle-label">仅看推荐首取（14 项）</span>
             </label>
           </div>
         </div>
@@ -230,17 +230,17 @@
       </div>
     </section>
 
-    <!-- 主视图 2：待补爬（5 仓）与重点滞后（12 仓）速览 -->
+    <!-- 主视图 2：待补爬（8 仓）与重点滞后（11 仓）速览 -->
     <section id="view-gaps" class="view-section" hidden aria-labelledby="gaps-heading">
       <div class="gaps-header-card">
         <div class="gaps-header-copy">
           <div class="hero-meta-row">
-            <span class="meta-pill meta-pill-accent" id="gaps-snapshot-pill">统计基准：2026-12-07 UTC+8</span>
-            <span class="meta-pill">54 仓覆盖 49 仓（90.7%）</span>
+            <span class="meta-pill meta-pill-accent" id="gaps-snapshot-pill">统计基准：2026-12-09 UTC+8</span>
+            <span class="meta-pill" id="gaps-coverage-pill">63 仓覆盖 55 仓（87.3%）</span>
           </div>
           <h1 id="gaps-heading" class="hero-title">待补爬仓库与重点滞后速览</h1>
-          <p class="hero-desc">
-            汇总 44 项公开源码条目中尚未入库的 <strong>5 个 GitHub 仓库</strong>，以及虽已入库但归档快照落后于最新提交超过 30 天的 <strong>12 个重点滞后仓库</strong>，便于优先安排补爬与增量刷新。
+          <p class="hero-desc" id="gaps-intro-desc">
+            汇总 50 项公开源码条目中尚未入库的 8 个 GitHub 仓库，以及虽已入库但归档快照落后于最新提交超过 30 天的 11 个重点滞后仓库，便于优先安排补爬与增量刷新。
           </p>
         </div>
         <div class="gaps-header-actions">
@@ -251,10 +251,10 @@
       <div class="gap-section-card">
         <div class="gap-section-head">
           <div>
-            <h2 class="gap-section-title">一、待补爬仓库清单（5 仓）</h2>
-            <p class="gap-section-sub">对应 4 个未入库主仓与 1 个部分入库条目的缺失副仓</p>
+            <h2 class="gap-section-title" id="missing-section-title">一、待补爬仓库清单（8 仓）</h2>
+            <p class="gap-section-sub" id="missing-section-sub">对应 5 个未入库条目（含双仓项目）与 2 个部分入库条目的缺失副仓</p>
           </div>
-          <span class="badge badge-cov-missing">5 仓缺失</span>
+          <span class="badge badge-cov-missing" id="missing-section-badge">8 仓缺失</span>
         </div>
         <div id="missing-repos-container" class="results-table-wrap"></div>
       </div>
@@ -262,10 +262,10 @@
       <div class="gap-section-card">
         <div class="gap-section-head">
           <div>
-            <h2 class="gap-section-title">二、已入库但滞后 &gt;30 天仓库（12 仓）</h2>
+            <h2 class="gap-section-title" id="stale-section-title">二、已入库但滞后 &gt;30 天仓库（11 仓）</h2>
             <p class="gap-section-sub">按快照滞后天数降序排列，建议优先触发增量刷新</p>
           </div>
-          <span class="badge badge-cov-stale">12 仓需刷新</span>
+          <span class="badge badge-cov-stale" id="stale-section-badge">11 仓需刷新</span>
         </div>
         <div id="stale-repos-container" class="results-table-wrap"></div>
       </div>
@@ -280,8 +280,8 @@
             <nav id="guide-toc" class="guide-toc" aria-label="章节大纲"></nav>
             <div class="sidebar-divider"></div>
             <div class="sidebar-actions">
-              <a class="btn btn-primary btn-sm btn-block" href="./data/guide.md?v=20261208-1" download="math-proofs-guide.md">下载指南 Markdown</a>
-              <a class="btn btn-outline btn-sm btn-block" href="./data/sources.csv?v=20261208-1" download="math-proofs-sources.csv">下载完整 sources.csv</a>
+              <a class="btn btn-primary btn-sm btn-block" href="./data/guide.md?v=20261209-1" download="math-proofs-guide.md">下载指南 Markdown</a>
+              <a class="btn btn-outline btn-sm btn-block" href="./data/sources.csv?v=20261209-1" download="math-proofs-sources.csv">下载完整 sources.csv</a>
               <button type="button" class="btn btn-ghost btn-sm btn-block" id="guide-back-catalog">返回源码目录</button>
             </div>
           </div>
@@ -291,8 +291,8 @@
           <div class="guide-mobile-bar">
             <button type="button" class="btn btn-outline btn-sm" id="mobile-toc-toggle" aria-expanded="false">章节目录</button>
             <div class="guide-mobile-downloads">
-              <a class="btn btn-outline btn-sm" href="./data/guide.md?v=20261208-1" download="math-proofs-guide.md">下载 MD</a>
-              <a class="btn btn-outline btn-sm" href="./data/sources.csv?v=20261208-1" download="math-proofs-sources.csv">下载 CSV</a>
+              <a class="btn btn-outline btn-sm" href="./data/guide.md?v=20261209-1" download="math-proofs-guide.md">下载 MD</a>
+              <a class="btn btn-outline btn-sm" href="./data/sources.csv?v=20261209-1" download="math-proofs-sources.csv">下载 CSV</a>
             </div>
           </div>
           <nav id="guide-toc-mobile" class="guide-toc-mobile" hidden aria-label="移动端章节大纲"></nav>
@@ -308,11 +308,11 @@
     <div class="container footer-inner">
       <div class="footer-info">
         <strong>前沿实验室数学证明源码库（2021–2026）</strong>
-        <span id="footer-summary">共 44 项公开源码条目 · 54 仓覆盖 49 仓（90.7%）· 统计基准：2026-12-07 UTC+8</span>
+        <span id="footer-summary">共 50 项公开源码条目 · 63 仓覆盖 55 仓（87.3%）· 统计基准：2026-12-09 UTC+8</span>
       </div>
       <div class="footer-links">
-        <a href="./data/sources.csv?v=20261208-1" download="math-proofs-sources.csv">下载 sources.csv</a>
-        <a href="./data/guide.md?v=20261208-1" download="math-proofs-guide.md">下载 guide.md</a>
+        <a href="./data/sources.csv?v=20261209-1" download="math-proofs-sources.csv">下载 sources.csv</a>
+        <a href="./data/guide.md?v=20261209-1" download="math-proofs-guide.md">下载 guide.md</a>
       </div>
     </div>
   </footer>
@@ -341,6 +341,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./app.js?v=20261208-1"></script>
+  <script type="module" src="./app.js?v=20261209-1"></script>
 </body>
 </html>

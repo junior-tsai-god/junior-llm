@@ -1,4 +1,4 @@
-const ASSET_VERSION = '20261208-1';
+const ASSET_VERSION = '20261209-1';
 const DATA_CSV_URL = `./data/sources.csv?v=${ASSET_VERSION}`;
 const COVERAGE_JSON_URL = `./data/coverage.json?v=${ASSET_VERSION}`;
 const GUIDE_MD_URL = `./data/guide.md?v=${ASSET_VERSION}`;
@@ -684,9 +684,11 @@ function buildCoverageBadges(item) {
   ];
 
   if (cov.status === 'missing') {
-    const missRepo = (cov.missing_repos && cov.missing_repos[0]) || '';
-    if (missRepo) {
-      nodes.push(el('span', { className: 'badge badge-cov-missing', text: `缺 ${missRepo}` }));
+    const missList = cov.missing_repos || [];
+    if (missList.length === 1) {
+      nodes.push(el('span', { className: 'badge badge-cov-missing', text: `缺 ${missList[0]}` }));
+    } else if (missList.length > 1) {
+      nodes.push(el('span', { className: 'badge badge-cov-missing', text: `缺 ${missList[0]} 等 ${missList.length} 仓` }));
     }
   } else if (cov.status === 'partial') {
     const missRepo = (cov.missing_repos && cov.missing_repos[0]) || '';
@@ -1569,23 +1571,26 @@ function updateSummaryCounts() {
   const thirdParty = total - official;
   const starter = state.items.filter((i) => i._isStarter).length;
   const sum = state.coverage?.summary;
-  const snap = state.coverage?.snapshot_date || '2026-12-07 UTC+8';
+  const snap = state.coverage?.snapshot_date || '2026-12-09 UTC+8';
 
   const setTxt = (id, v) => {
     const n = document.getElementById(id);
     if (n) n.textContent = String(v);
   };
 
+  setTxt('brand-sub-text', `${total} 项源码条目 · 爬取覆盖追踪`);
   setTxt('nav-total-count', total);
   setTxt('hero-snapshot-date', `覆盖统计基准：${snap}`);
   setTxt('gaps-snapshot-pill', `统计基准：${snap}`);
   setTxt('kpi-starter', starter);
+  setTxt('kpi-total-items-denom', `/${total} 项`);
   setTxt('kpi-meta-note', `近期 ${recent} · 官方 ${official} · 第三方 ${thirdParty}`);
   setTxt('starter-toggle-label', `仅看推荐首取（${starter} 项）`);
 
   if (sum) {
     setTxt('nav-gaps-count', `${sum.missing_repos}+${sum.stale_repos_gt30}`);
     setTxt('hero-total-pill', `${sum.total_items} 项公开源码 · ${sum.total_repos} 个去重 GitHub 仓`);
+    setTxt('hero-open-gaps', `查看待补爬 ${sum.missing_repos} 仓与滞后清单`);
     setTxt(
       'cov-bar-text',
       `${sum.total_repos} 仓中 ${sum.crawled_repos} 已入库（${sum.coverage_rate}），总归档 ${sum.total_archive_size} · ${sum.total_items} 条目：${sum.items_full} 全命中 / ${sum.items_partial} 部分命中 / ${sum.items_missing} 未命中`
@@ -1593,12 +1598,30 @@ function updateSummaryCounts() {
     setTxt('cov-rate-badge', sum.coverage_rate);
     const fill = document.getElementById('cov-progress-fill');
     if (fill) fill.style.width = sum.coverage_rate;
+    const bar = document.getElementById('cov-progress-bar');
+    if (bar) bar.setAttribute('aria-valuenow', sum.coverage_rate.replace('%', ''));
 
     setTxt('kpi-crawled-repos', sum.crawled_repos);
+    setTxt('kpi-total-repos-denom', `/${sum.total_repos} 仓`);
     setTxt('kpi-items-breakdown', `${sum.items_full} 全命中 · ${sum.items_partial} 部分 · ${sum.items_missing} 未命中`);
     setTxt('kpi-missing-repos', sum.missing_repos);
+    setTxt('kpi-missing-note', `${sum.items_missing} 未入库 + ${sum.items_partial} 部分入库条目`);
     setTxt('kpi-stale-repos', sum.stale_repos_gt30);
     setTxt('kpi-refresh-note', `涉及 ${sum.items_needs_refresh} 条目，点击筛选`);
+    setTxt('gap-strip-title', `待补爬 ${sum.missing_repos} 仓速览`);
+    setTxt('gap-strip-btn', `全部缺口与 ${sum.stale_repos_gt30} 滞后仓 →`);
+
+    setTxt('gaps-coverage-pill', `${sum.total_repos} 仓覆盖 ${sum.crawled_repos} 仓（${sum.coverage_rate}）`);
+    setTxt(
+      'gaps-intro-desc',
+      `汇总 ${sum.total_items} 项公开源码条目中尚未入库的 ${sum.missing_repos} 个 GitHub 仓库，以及虽已入库但归档快照落后于最新提交超过 30 天的 ${sum.stale_repos_gt30} 个重点滞后仓库，便于优先安排补爬与增量刷新。`
+    );
+    setTxt('missing-section-title', `一、待补爬仓库清单（${sum.missing_repos} 仓）`);
+    setTxt('missing-section-sub', `对应 ${sum.items_missing} 个未入库条目（含双仓项目）与 ${sum.items_partial} 个部分入库条目的缺失副仓`);
+    setTxt('missing-section-badge', `${sum.missing_repos} 仓缺失`);
+    setTxt('stale-section-title', `二、已入库但滞后 >30 天仓库（${sum.stale_repos_gt30} 仓）`);
+    setTxt('stale-section-badge', `${sum.stale_repos_gt30} 仓需刷新`);
+
     setTxt(
       'footer-summary',
       `共 ${sum.total_items} 项公开源码条目 · ${sum.total_repos} 仓覆盖 ${sum.crawled_repos} 仓（${sum.coverage_rate}）· 统计基准：${snap}`

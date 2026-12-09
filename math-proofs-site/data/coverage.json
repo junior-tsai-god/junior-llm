@@ -1,19 +1,31 @@
 {
-  "snapshot_date": "2026-12-07 UTC+8",
+  "snapshot_date": "2026-12-09 UTC+8",
   "summary": {
-    "total_items": 44,
-    "items_full": 39,
-    "items_partial": 1,
-    "items_missing": 4,
-    "items_needs_refresh": 11,
-    "total_repos": 54,
-    "crawled_repos": 49,
-    "missing_repos": 5,
-    "coverage_rate": "90.7%",
-    "stale_repos_gt30": 12,
-    "total_archive_size": "11.51 GiB"
+    "total_items": 50,
+    "items_full": 43,
+    "items_partial": 2,
+    "items_missing": 5,
+    "items_needs_refresh": 10,
+    "total_repos": 63,
+    "crawled_repos": 55,
+    "missing_repos": 8,
+    "coverage_rate": "87.3%",
+    "stale_repos_gt30": 11,
+    "total_archive_size": "12.33 GiB"
   },
   "missing_repos": [
+    {
+      "repo": "yang-mills-group/OpenAI-YM-20261028",
+      "item_id": "oai-yang-mills",
+      "title": "OpenAI 4D Pure Yang–Mills Existence & Yang–Mills Group Validation (Lean 4)",
+      "org_group": "OpenAI",
+      "role": "副仓",
+      "published_date": "2026-11-11",
+      "latest_commit_date": "2026-11-25",
+      "priority": "高优补爬",
+      "reason": "OpenAI 2026-10-28 4D 纯 Yang–Mills 存在性完整 Lean 4 源码副仓（评估主仓 yang-mills-group/YM 已入库，但该核心源码分仓缺失）",
+      "url": "https://github.com/yang-mills-group/OpenAI-YM-20261028"
+    },
     {
       "repo": "lsernau/grh-lean",
       "item_id": "ant-rh-grh-lean",
@@ -23,7 +35,7 @@
       "published_date": "2026-11-26",
       "latest_commit_date": "2026-11-26",
       "priority": "高优补爬",
-      "reason": "Alpöge–Claude GRH/RH 官方压缩版（30 万/7.6 万行，2026-11-26 新建仓；社区清理仓 leanprover-community/riemann-hypothesis 与原版冻结仓已入库，但该独立官方压缩仓缺失）",
+      "reason": "Alpöge–Claude GRH/RH 官方压缩版（30 万/7.6 万行，2026-11-26 新建仓；社区清理仓 leanprover-community/riemann-hypothesis 与原版冻结仓已在库，但该独立官方压缩仓缺失）",
       "url": "https://github.com/lsernau/grh-lean"
     },
     {
@@ -51,6 +63,30 @@
       "url": "https://github.com/billkunghappy/LEAP-CLI"
     },
     {
+      "repo": "google-deepmind/formal-papers",
+      "item_id": "gdm-formal-papers",
+      "title": "Google DeepMind Formal Papers & PaperLib (Lean 4 Collection)",
+      "org_group": "Google DeepMind",
+      "role": "主仓",
+      "published_date": "2026-12-05",
+      "latest_commit_date": "2026-12-09",
+      "priority": "高优补爬",
+      "reason": "DeepMind 2026-12-05 新发布 AI 论文 Lean 4 形式化开放合集与共享库 PaperLib（约 2.2 GB Lean，Quick-Start 推荐条目）",
+      "url": "https://github.com/google-deepmind/formal-papers"
+    },
+    {
+      "repo": "google-deepmind/formal-papers-2026",
+      "item_id": "gdm-formal-papers",
+      "title": "Google DeepMind Formal Papers & PaperLib (Lean 4 Collection)",
+      "org_group": "Google DeepMind",
+      "role": "副仓",
+      "published_date": "2026-12-05",
+      "latest_commit_date": "2026-12-09",
+      "priority": "高优补爬",
+      "reason": "DeepMind formal-papers 2026 年份分仓（2026-12-05 同步新建）",
+      "url": "https://github.com/google-deepmind/formal-papers-2026"
+    },
+    {
       "repo": "AxiomMath/CFSG",
       "item_id": "axiom-cfsg",
       "title": "Axiom Math Classification of Finite Simple Groups (CFSG) in Lean 4",
@@ -76,19 +112,6 @@
     }
   ],
   "stale_repos": [
-    {
-      "repo": "teorth/erdosproblems",
-      "item_id": "teorth-erdosproblems",
-      "title": "Terence Tao Erdős Problems Database & Analysis I Lean Companion",
-      "org_group": "其他代表性团队",
-      "role": "主仓",
-      "download_date": "2025-09-20",
-      "latest_commit_date": "2026-12-06",
-      "lag_days": 442,
-      "size_human": "44.7 KiB",
-      "note": "2025-09 旧快照大幅落后于 2026-12 持续更新的 Erdős 问题状态库",
-      "url": "https://github.com/teorth/erdosproblems"
-    },
     {
       "repo": "google-deepmind/superhuman",
       "item_id": "gdm-superhuman",
@@ -251,7 +274,7 @@
           "crawled": true,
           "size_human": "3.53 GiB",
           "download_date": "2026-12-03",
-          "lag_days": -8,
+          "lag_days": 2,
           "url": "https://github.com/openai/math"
         }
       ]
@@ -370,6 +393,61 @@
           "download_date": "2025-11-27",
           "lag_days": 351,
           "url": "https://github.com/plby/lean-proofs"
+        }
+      ]
+    },
+    "oai-navier-stokes-euler": {
+      "status": "full",
+      "needs_refresh": false,
+      "max_lag_days": 0,
+      "total_repos": 1,
+      "crawled_repos": 1,
+      "missing_repos": [],
+      "latest_download_date": "2026-10-28",
+      "total_size_human": "8.07 MiB",
+      "stale_repos": [],
+      "repos": [
+        {
+          "repo": "openai/NavierStokesAndEuler",
+          "role": "主仓",
+          "crawled": true,
+          "size_human": "8.07 MiB",
+          "download_date": "2026-10-28",
+          "lag_days": -48,
+          "url": "https://github.com/openai/NavierStokesAndEuler"
+        }
+      ]
+    },
+    "oai-yang-mills": {
+      "status": "partial",
+      "needs_refresh": false,
+      "max_lag_days": 0,
+      "total_repos": 2,
+      "crawled_repos": 1,
+      "missing_repos": [
+        "yang-mills-group/OpenAI-YM-20261028"
+      ],
+      "latest_download_date": "2026-11-26",
+      "total_size_human": "142.24 MiB",
+      "stale_repos": [],
+      "repos": [
+        {
+          "repo": "yang-mills-group/YM",
+          "role": "主仓",
+          "crawled": true,
+          "size_human": "142.24 MiB",
+          "download_date": "2026-11-26",
+          "lag_days": -1,
+          "url": "https://github.com/yang-mills-group/YM"
+        },
+        {
+          "repo": "yang-mills-group/OpenAI-YM-20261028",
+          "role": "副仓",
+          "crawled": false,
+          "size_human": "",
+          "download_date": "",
+          "lag_days": null,
+          "url": "https://github.com/yang-mills-group/OpenAI-YM-20261028"
         }
       ]
     },
@@ -545,6 +623,81 @@
         }
       ]
     },
+    "ant-buckmaster-fluid-lean": {
+      "status": "full",
+      "needs_refresh": false,
+      "max_lag_days": 0,
+      "total_repos": 2,
+      "crawled_repos": 2,
+      "missing_repos": [],
+      "latest_download_date": "2026-10-29",
+      "total_size_human": "98.24 MiB",
+      "stale_repos": [],
+      "repos": [
+        {
+          "repo": "tristanbuckmaster/fluid_lean",
+          "role": "主仓",
+          "crawled": true,
+          "size_human": "27.35 MiB",
+          "download_date": "2026-10-28",
+          "lag_days": -50,
+          "url": "https://github.com/tristanbuckmaster/fluid_lean"
+        },
+        {
+          "repo": "FuturePresentLabs/ns-verify",
+          "role": "副仓",
+          "crawled": true,
+          "size_human": "70.88 MiB",
+          "download_date": "2026-10-29",
+          "lag_days": -51,
+          "url": "https://github.com/FuturePresentLabs/ns-verify"
+        }
+      ]
+    },
+    "ant-buckmaster-navier-stokes": {
+      "status": "full",
+      "needs_refresh": false,
+      "max_lag_days": 0,
+      "total_repos": 1,
+      "crawled_repos": 1,
+      "missing_repos": [],
+      "latest_download_date": "2026-12-06",
+      "total_size_human": "44.85 MiB",
+      "stale_repos": [],
+      "repos": [
+        {
+          "repo": "tristanbuckmaster/navier-stokes",
+          "role": "主仓",
+          "crawled": true,
+          "size_human": "44.85 MiB",
+          "download_date": "2026-12-06",
+          "lag_days": -16,
+          "url": "https://github.com/tristanbuckmaster/navier-stokes"
+        }
+      ]
+    },
+    "ant-sussman-ym-balaban": {
+      "status": "full",
+      "needs_refresh": false,
+      "max_lag_days": 0,
+      "total_repos": 1,
+      "crawled_repos": 1,
+      "missing_repos": [],
+      "latest_download_date": "2026-12-03",
+      "total_size_human": "521.15 MiB",
+      "stale_repos": [],
+      "repos": [
+        {
+          "repo": "ethanwsussman/Yang--Mills-LLM-experiment",
+          "role": "主仓",
+          "crawled": true,
+          "size_human": "521.15 MiB",
+          "download_date": "2026-12-03",
+          "lag_days": -12,
+          "url": "https://github.com/ethanwsussman/Yang--Mills-LLM-experiment"
+        }
+      ]
+    },
     "gdm-superhuman": {
       "status": "full",
       "needs_refresh": true,
@@ -707,6 +860,40 @@
           "download_date": "",
           "lag_days": null,
           "url": "https://github.com/billkunghappy/LEAP-CLI"
+        }
+      ]
+    },
+    "gdm-formal-papers": {
+      "status": "missing",
+      "needs_refresh": false,
+      "max_lag_days": 0,
+      "total_repos": 2,
+      "crawled_repos": 0,
+      "missing_repos": [
+        "google-deepmind/formal-papers",
+        "google-deepmind/formal-papers-2026"
+      ],
+      "latest_download_date": "",
+      "total_size_human": "",
+      "stale_repos": [],
+      "repos": [
+        {
+          "repo": "google-deepmind/formal-papers",
+          "role": "主仓",
+          "crawled": false,
+          "size_human": "",
+          "download_date": "",
+          "lag_days": null,
+          "url": "https://github.com/google-deepmind/formal-papers"
+        },
+        {
+          "repo": "google-deepmind/formal-papers-2026",
+          "role": "副仓",
+          "crawled": false,
+          "size_human": "",
+          "download_date": "",
+          "lag_days": null,
+          "url": "https://github.com/google-deepmind/formal-papers-2026"
         }
       ]
     },
@@ -1283,29 +1470,22 @@
     },
     "teorth-erdosproblems": {
       "status": "full",
-      "needs_refresh": true,
-      "max_lag_days": 442,
+      "needs_refresh": false,
+      "max_lag_days": 0,
       "total_repos": 2,
       "crawled_repos": 2,
       "missing_repos": [],
-      "latest_download_date": "2026-12-07",
-      "total_size_human": "6.61 MiB",
-      "stale_repos": [
-        {
-          "repo": "teorth/erdosproblems",
-          "lag_days": 442,
-          "download_date": "2025-09-20",
-          "url": "https://github.com/teorth/erdosproblems"
-        }
-      ],
+      "latest_download_date": "2026-12-09",
+      "total_size_human": "30.99 MiB",
+      "stale_repos": [],
       "repos": [
         {
           "repo": "teorth/erdosproblems",
           "role": "主仓",
           "crawled": true,
-          "size_human": "44.7 KiB",
-          "download_date": "2025-09-20",
-          "lag_days": 442,
+          "size_human": "24.41 MiB",
+          "download_date": "2026-12-09",
+          "lag_days": -3,
           "url": "https://github.com/teorth/erdosproblems"
         },
         {
