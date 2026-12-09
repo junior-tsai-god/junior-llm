@@ -1,4 +1,4 @@
-const ASSET_VERSION = '20261209-2';
+const ASSET_VERSION = '20261209-3';
 const DATA_CSV_URL = `./data/sources.csv?v=${ASSET_VERSION}`;
 const COVERAGE_JSON_URL = `./data/coverage.json?v=${ASSET_VERSION}`;
 const GUIDE_MD_URL = `./data/guide.md?v=${ASSET_VERSION}`;
@@ -21,29 +21,26 @@ const ARTIFACT_ORDER = [
 ];
 
 const EXPORT_HEADERS = [
-  'id',
-  'title',
   'repo_name',
-  'org_group',
-  'org_name',
-  'source_type',
-  'modality',
+  'repo_role',
+  'repo_url',
+  'crawl_status',
+  'archive_size',
+  'snapshot_date',
+  'lag_days',
+  'needs_refresh',
+  'item_id',
+  'title',
+  'lab_group',
+  'team',
+  'official_or_third_party',
+  'formal_or_informal',
   'artifact_types',
-  'era',
   'published_date',
   'latest_commit_date',
   'license',
-  'primary_url',
-  'secondary_url',
   'summary',
   'recommended_starter',
-  'crawl_status',
-  'crawled_repos',
-  'total_repos',
-  'missing_repos',
-  'latest_download_date',
-  'archive_size',
-  'max_lag_days',
 ];
 
 const COVERAGE_LABELS = {
@@ -274,38 +271,79 @@ function extractGithubRepoName(rawUrl) {
   }
 }
 
-function resolveRepoName(item) {
-  if (item.repo_name && item.repo_name.trim()) {
-    return item.repo_name.trim();
-  }
-  const repos = [];
-  for (const url of [item.primary_url, item.secondary_url]) {
-    const rn = extractGithubRepoName(url);
-    if (rn && !repos.some((x) => x.toLowerCase() === rn.toLowerCase())) {
-      repos.push(rn);
+function expandItemsToRepoRows(items) {
+  const rows = [];
+  const seen = new Set();
+  for (const item of items) {
+    const covRepos = item._cov?.repos || [];
+    const repos = covRepos.length > 0
+      ? covRepos
+      : [item.primary_url, item.secondary_url]
+          .map((u, idx) => {
+            const rn = extractGithubRepoName(u);
+            return rn
+              ? {
+                  repo: rn,
+                  role: idx === 0 ? '主仓' : '副仓',
+                  crawled: false,
+                  size_human: '',
+                  download_date: '',
+                  lag_days: null,
+                  url: `https://github.com/${rn}`,
+                }
+              : null;
+          })
+          .filter(Boolean);
+
+    for (const r of repos) {
+      const rn = String(r.repo || '').trim();
+      if (!rn) continue;
+      const key = rn.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      const crawled = Boolean(r.crawled);
+      const rawLag = r.lag_days;
+      const lagVal = crawled ? (typeof rawLag === 'number' ? Math.max(0, rawLag) : 0) : '';
+      const needsRefresh = crawled && typeof rawLag === 'number' && rawLag > 30 ? '是' : '否';
+
+      rows.push({
+        repo_name: rn,
+        repo_role: r.role || '主仓',
+        repo_url: sanitizeUrl(r.url) || `https://github.com/${rn}`,
+        crawl_status: crawled ? '已入库' : '未入库',
+        archive_size: crawled ? (r.size_human || '') : '',
+        snapshot_date: crawled ? (r.download_date || '') : '',
+        lag_days: lagVal,
+        needs_refresh: needsRefresh,
+        item_id: item.id,
+        title: item.title,
+        lab_group: item.org_group,
+        team: item.org_name,
+        official_or_third_party: item.source_type,
+        formal_or_informal: item.modality,
+        artifact_types: item.artifact_types,
+        published_date: item.published_date,
+        latest_commit_date: item.latest_commit_date,
+        license: item.license,
+        summary: item.summary,
+        recommended_starter: item.recommended_starter,
+      });
     }
   }
-  return repos.join(';');
+  return rows;
 }
 
 function buildCsv(items) {
+  const repoRows = expandItemsToRepoRows(items);
   const lines = [EXPORT_HEADERS.join(',')];
-  for (const item of items) {
-    const cov = item._cov || {};
-    const record = {
-      ...item,
-      repo_name: resolveRepoName(item),
-      crawl_status: COVERAGE_LABELS[cov.status] || '',
-      crawled_repos: cov.crawled_repos ?? 0,
-      total_repos: cov.total_repos ?? 0,
-      missing_repos: (cov.missing_repos || []).join(';'),
-      latest_download_date: cov.latest_download_date || '',
-      archive_size: cov.total_size_human || '',
-      max_lag_days: cov.max_lag_days > 0 ? cov.max_lag_days : 0,
-    };
+  for (const record of repoRows) {
     lines.push(EXPORT_HEADERS.map((h) => escapeCsvCell(record[h])).join(','));
   }
-  return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  return {
+    content: '\uFEFF' + lines.join('\r\n') + '\r\n',
+    repoCount: repoRows.length,
+  };
 }
 
 /* ---------- Helpers ---------- */
@@ -1533,8 +1571,8 @@ function renderMarkdownDocument(mdText, bodyContainer, tocDesktop, tocMobile) {
 /* ---------- Download CSV ---------- */
 
 function downloadCsv(items, filename) {
-  const csvContent = buildCsv(items);
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const { content, repoCount } = buildCsv(items);
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -1543,7 +1581,7 @@ function downloadCsv(items, filename) {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast(`已导出 ${items.length} 条记录至 ${filename}`);
+  showToast(`已导出 ${repoCount} 个仓库（每仓一行）至 ${filename}`);
 }
 
 /* ---------- View Navigation ---------- */
@@ -1733,9 +1771,10 @@ function bindEvents() {
 
   document.getElementById('export-filtered-csv')?.addEventListener('click', () => {
     const matched = getFilteredItems();
+    const repoCount = expandItemsToRepoRows(matched).length;
     const fname = hasActiveFilters()
-      ? `math-proofs-filtered-${matched.length}.csv`
-      : 'math-proofs-sources-with-coverage.csv';
+      ? `math-proofs-repos-filtered-${repoCount}.csv`
+      : 'math-proofs-repos.csv';
     downloadCsv(matched, fname);
   });
 
