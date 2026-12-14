@@ -1,17 +1,17 @@
 {
-  "snapshot_date": "2026-12-09 UTC+8",
+  "snapshot_date": "2026-12-14 UTC+8",
   "summary": {
     "total_items": 50,
-    "items_full": 43,
-    "items_partial": 2,
-    "items_missing": 5,
-    "items_needs_refresh": 10,
+    "items_full": 48,
+    "items_partial": 1,
+    "items_missing": 1,
+    "items_needs_refresh": 6,
     "total_repos": 63,
-    "crawled_repos": 55,
-    "missing_repos": 8,
-    "coverage_rate": "87.3%",
-    "stale_repos_gt30": 11,
-    "total_archive_size": "12.33 GiB"
+    "crawled_repos": 61,
+    "missing_repos": 2,
+    "coverage_rate": "96.8%",
+    "stale_repos_gt30": 6,
+    "total_archive_size": "47.91 GiB"
   },
   "missing_repos": [
     {
@@ -23,32 +23,8 @@
       "published_date": "2026-11-11",
       "latest_commit_date": "2026-11-25",
       "priority": "高优补爬",
-      "reason": "OpenAI 2026-10-28 4D 纯 Yang–Mills 存在性完整 Lean 4 源码副仓（评估主仓 yang-mills-group/YM 已入库，但该核心源码分仓缺失）",
+      "reason": "OpenAI 2026-10-28 4D 纯 Yang–Mills 存在性完整 Lean 4 源码副仓（评估主仓 yang-mills-group/YM 已入库，但该核心源码分仓仍未入库）",
       "url": "https://github.com/yang-mills-group/OpenAI-YM-20261028"
-    },
-    {
-      "repo": "lsernau/grh-lean",
-      "item_id": "ant-rh-grh-lean",
-      "title": "Anthropic / Alpöge & Sernau — GRH & Riemann Hypothesis in Lean 4 (grh-lean)",
-      "org_group": "Anthropic / Claude",
-      "role": "主仓",
-      "published_date": "2026-11-26",
-      "latest_commit_date": "2026-11-26",
-      "priority": "高优补爬",
-      "reason": "Alpöge–Claude GRH/RH 官方压缩版（30 万/7.6 万行，2026-11-26 新建仓；社区清理仓 leanprover-community/riemann-hypothesis 与原版冻结仓已在库，但该独立官方压缩仓缺失）",
-      "url": "https://github.com/lsernau/grh-lean"
-    },
-    {
-      "repo": "google-deepmind/formal-imo",
-      "item_id": "gdm-formal-imo",
-      "title": "Google DeepMind Formal-IMO Benchmark",
-      "org_group": "Google DeepMind",
-      "role": "主仓",
-      "published_date": "2025-08-02",
-      "latest_commit_date": "2026-04-23",
-      "priority": "中高优补爬",
-      "reason": "DeepMind 历届 IMO Lean 4 形式化题库（2025-08-02 建仓至今未入库）",
-      "url": "https://github.com/google-deepmind/formal-imo"
     },
     {
       "repo": "billkunghappy/LEAP-CLI",
@@ -59,111 +35,11 @@
       "published_date": "2026-10-15",
       "latest_commit_date": "2026-10-28",
       "priority": "中优补爬",
-      "reason": "DeepMind LEAP 一作开源的 AND-OR DAG 形式证明 CLI（2026-10-15 建仓，第三方个人仓）",
+      "reason": "DeepMind LEAP 一作开源的 AND-OR DAG 形式证明 CLI（2026-10-15 建仓，第三方个人仓，仍未入库）",
       "url": "https://github.com/billkunghappy/LEAP-CLI"
-    },
-    {
-      "repo": "google-deepmind/formal-papers",
-      "item_id": "gdm-formal-papers",
-      "title": "Google DeepMind Formal Papers & PaperLib (Lean 4 Collection)",
-      "org_group": "Google DeepMind",
-      "role": "主仓",
-      "published_date": "2026-12-05",
-      "latest_commit_date": "2026-12-09",
-      "priority": "高优补爬",
-      "reason": "DeepMind 2026-12-05 新发布 AI 论文 Lean 4 形式化开放合集与共享库 PaperLib（约 2.2 GB Lean，Quick-Start 推荐条目）",
-      "url": "https://github.com/google-deepmind/formal-papers"
-    },
-    {
-      "repo": "google-deepmind/formal-papers-2026",
-      "item_id": "gdm-formal-papers",
-      "title": "Google DeepMind Formal Papers & PaperLib (Lean 4 Collection)",
-      "org_group": "Google DeepMind",
-      "role": "副仓",
-      "published_date": "2026-12-05",
-      "latest_commit_date": "2026-12-09",
-      "priority": "高优补爬",
-      "reason": "DeepMind formal-papers 2026 年份分仓（2026-12-05 同步新建）",
-      "url": "https://github.com/google-deepmind/formal-papers-2026"
-    },
-    {
-      "repo": "AxiomMath/CFSG",
-      "item_id": "axiom-cfsg",
-      "title": "Axiom Math Classification of Finite Simple Groups (CFSG) in Lean 4",
-      "org_group": "其他代表性团队",
-      "role": "主仓",
-      "published_date": "2026-10-27",
-      "latest_commit_date": "2026-12-02",
-      "priority": "高优补爬",
-      "reason": "Axiom Math 有限单群分类定理（CFSG）零 sorry Lean 4 证明主仓（2026-10-27 建仓，Quick-Start 推荐条目）",
-      "url": "https://github.com/AxiomMath/CFSG"
-    },
-    {
-      "repo": "AxiomMath/erh-totally-real",
-      "item_id": "axiom-stacks-erh",
-      "title": "Axiom Math Research Suite (Stacks Project / Conditional ERH / Lean Engine)",
-      "org_group": "其他代表性团队",
-      "role": "副仓",
-      "published_date": "2026-11-04",
-      "latest_commit_date": "2026-12-05",
-      "priority": "中优补爬",
-      "reason": "Axiom Math 全实域条件 ERH 证明副仓（同条目主仓 AxiomMath/Stacks 与 axiom-lean-engine 均已入库）",
-      "url": "https://github.com/AxiomMath/erh-totally-real"
     }
   ],
   "stale_repos": [
-    {
-      "repo": "google-deepmind/superhuman",
-      "item_id": "gdm-superhuman",
-      "title": "Google DeepMind Superhuman Reasoning (IMO-Bench & Aletheia & LEAP)",
-      "org_group": "Google DeepMind",
-      "role": "主仓",
-      "download_date": "2025-11-07",
-      "latest_commit_date": "2026-12-03",
-      "lag_days": 391,
-      "size_human": "4.08 MiB",
-      "note": "2025-11 旧快照缺失 2026 年新增的 Aletheia 与 LEAP 核心证明目录",
-      "url": "https://github.com/google-deepmind/superhuman"
-    },
-    {
-      "repo": "cameronfreer/lean4-skills",
-      "item_id": "lean4-agent-skills",
-      "title": "Lean 4 Agent Skills Pack (cameronfreer/lean4-skills & leanprover/skills)",
-      "org_group": "其他代表性团队",
-      "role": "主仓",
-      "download_date": "2025-10-21",
-      "latest_commit_date": "2026-11-08",
-      "lag_days": 383,
-      "size_human": "123.5 KiB",
-      "note": "2025-10 初版快照落后于 2026-11 插件更新",
-      "url": "https://github.com/cameronfreer/lean4-skills"
-    },
-    {
-      "repo": "plby/lean-proofs",
-      "item_id": "oai-plby-lean-proofs",
-      "title": "Boris Alexeev Lean Proofs (Erdős & 100 Theorems via ChatGPT/Aristotle)",
-      "org_group": "OpenAI",
-      "role": "主仓",
-      "download_date": "2025-11-27",
-      "latest_commit_date": "2026-11-13",
-      "lag_days": 351,
-      "size_human": "80.3 KiB",
-      "note": "2025-11 建仓初期快照（仅 80 KiB），缺失 2026 年大量新增证明",
-      "url": "https://github.com/plby/lean-proofs"
-    },
-    {
-      "repo": "thefundamentaltheor3m/Sphere-Packing-Lean",
-      "item_id": "mathinc-sphere-packing",
-      "title": "Math Inc (Gauss) Sphere Packing in Lean 4",
-      "org_group": "其他代表性团队",
-      "role": "上游参考仓",
-      "download_date": "2025-07-23",
-      "latest_commit_date": "2026-04-07",
-      "lag_days": 258,
-      "size_human": "651.9 KiB",
-      "note": "上游社区 Fork 原仓；Math Inc 新仓 math-inc/Sphere-Packing-Lean 已抓至 2026-06",
-      "url": "https://github.com/thefundamentaltheor3m/Sphere-Packing-Lean"
-    },
     {
       "repo": "leanprover/skills",
       "item_id": "lean4-agent-skills",
@@ -174,7 +50,7 @@
       "latest_commit_date": "2026-11-08",
       "lag_days": 226,
       "size_human": "23.2 KiB",
-      "note": "2026-03 快照落后于 2026-11 技能更新",
+      "note": "2026-03 快照落后于 2026-11 技能更新，本轮未刷新",
       "url": "https://github.com/leanprover/skills"
     },
     {
@@ -187,7 +63,7 @@
       "latest_commit_date": "2026-01-19",
       "lag_days": 176,
       "size_human": "2.18 MiB",
-      "note": "2025-07 快照落后于 2026-01 维护提交",
+      "note": "2025-07 快照落后于 2026-01 维护提交，本轮未刷新",
       "url": "https://github.com/lean-dojo/LeanDojo"
     },
     {
@@ -200,7 +76,7 @@
       "latest_commit_date": "2026-01-11",
       "lag_days": 167,
       "size_human": "4.74 MiB",
-      "note": "2025-07 快照（主服务端 kimina-lean-server 已更新至 2026-12-06）",
+      "note": "2025-07 快照（主服务端 kimina-lean-server 已更新至 2026-12-06），本轮未刷新",
       "url": "https://github.com/MoonshotAI/Kimina-Prover-Preview"
     },
     {
@@ -213,7 +89,7 @@
       "latest_commit_date": "2026-07-09",
       "lag_days": 137,
       "size_human": "3.86 MiB",
-      "note": "2026-02 快照落后于 2026-07 工作流更新",
+      "note": "2026-02 快照落后于 2026-07 工作流更新，本轮未刷新",
       "url": "https://github.com/project-numina/numina-lean-agent"
     },
     {
@@ -226,21 +102,8 @@
       "latest_commit_date": "2026-03-14",
       "lag_days": 93,
       "size_human": "2.16 MiB",
-      "note": "2025-12 快照落后于 2026-03 更新",
+      "note": "2025-12 快照落后于 2026-03 更新，本轮未刷新",
       "url": "https://github.com/math-inc/strongpnt"
-    },
-    {
-      "repo": "trishullab/PutnamBench",
-      "item_id": "putnambench",
-      "title": "PutnamBench Multi-System Formal Competition Benchmark",
-      "org_group": "其他代表性团队",
-      "role": "主仓",
-      "download_date": "2026-09-11",
-      "latest_commit_date": "2026-11-10",
-      "lag_days": 60,
-      "size_human": "1.50 MiB",
-      "note": "2026-09 快照落后于 2026-11 题库更新",
-      "url": "https://github.com/trishullab/PutnamBench"
     },
     {
       "repo": "meituan-longcat/LongCat-Flash-Prover",
@@ -252,7 +115,7 @@
       "latest_commit_date": "2026-05-09",
       "lag_days": 47,
       "size_human": "3.60 MiB",
-      "note": "2026-03 初期快照落后于 2026-05 更新",
+      "note": "2026-03 初期快照落后于 2026-05 更新，本轮未刷新",
       "url": "https://github.com/meituan-longcat/LongCat-Flash-Prover"
     }
   ],
@@ -369,29 +232,22 @@
     },
     "oai-plby-lean-proofs": {
       "status": "full",
-      "needs_refresh": true,
-      "max_lag_days": 351,
+      "needs_refresh": false,
+      "max_lag_days": 0,
       "total_repos": 1,
       "crawled_repos": 1,
       "missing_repos": [],
-      "latest_download_date": "2025-11-27",
-      "total_size_human": "80.3 KiB",
-      "stale_repos": [
-        {
-          "repo": "plby/lean-proofs",
-          "lag_days": 351,
-          "download_date": "2025-11-27",
-          "url": "https://github.com/plby/lean-proofs"
-        }
-      ],
+      "latest_download_date": "2026-12-11",
+      "total_size_human": "1.04 GiB",
+      "stale_repos": [],
       "repos": [
         {
           "repo": "plby/lean-proofs",
           "role": "主仓",
           "crawled": true,
-          "size_human": "80.3 KiB",
-          "download_date": "2025-11-27",
-          "lag_days": 351,
+          "size_human": "1.04 GiB",
+          "download_date": "2026-12-11",
+          "lag_days": -28,
           "url": "https://github.com/plby/lean-proofs"
         }
       ]
@@ -474,25 +330,23 @@
       ]
     },
     "ant-rh-grh-lean": {
-      "status": "missing",
+      "status": "full",
       "needs_refresh": false,
       "max_lag_days": 0,
       "total_repos": 1,
-      "crawled_repos": 0,
-      "missing_repos": [
-        "lsernau/grh-lean"
-      ],
-      "latest_download_date": "",
-      "total_size_human": "",
+      "crawled_repos": 1,
+      "missing_repos": [],
+      "latest_download_date": "2026-12-09",
+      "total_size_human": "48.39 MiB",
       "stale_repos": [],
       "repos": [
         {
           "repo": "lsernau/grh-lean",
           "role": "主仓",
-          "crawled": false,
-          "size_human": "",
-          "download_date": "",
-          "lag_days": null,
+          "crawled": true,
+          "size_human": "48.39 MiB",
+          "download_date": "2026-12-09",
+          "lag_days": -13,
           "url": "https://github.com/lsernau/grh-lean"
         }
       ]
@@ -700,29 +554,22 @@
     },
     "gdm-superhuman": {
       "status": "full",
-      "needs_refresh": true,
-      "max_lag_days": 391,
+      "needs_refresh": false,
+      "max_lag_days": 0,
       "total_repos": 1,
       "crawled_repos": 1,
       "missing_repos": [],
-      "latest_download_date": "2025-11-07",
-      "total_size_human": "4.08 MiB",
-      "stale_repos": [
-        {
-          "repo": "google-deepmind/superhuman",
-          "lag_days": 391,
-          "download_date": "2025-11-07",
-          "url": "https://github.com/google-deepmind/superhuman"
-        }
-      ],
+      "latest_download_date": "2026-12-10",
+      "total_size_human": "49.35 MiB",
+      "stale_repos": [],
       "repos": [
         {
           "repo": "google-deepmind/superhuman",
           "role": "主仓",
           "crawled": true,
-          "size_human": "4.08 MiB",
-          "download_date": "2025-11-07",
-          "lag_days": 391,
+          "size_human": "49.35 MiB",
+          "download_date": "2026-12-10",
+          "lag_days": -7,
           "url": "https://github.com/google-deepmind/superhuman"
         }
       ]
@@ -750,25 +597,23 @@
       ]
     },
     "gdm-formal-imo": {
-      "status": "missing",
+      "status": "full",
       "needs_refresh": false,
       "max_lag_days": 0,
       "total_repos": 1,
-      "crawled_repos": 0,
-      "missing_repos": [
-        "google-deepmind/formal-imo"
-      ],
-      "latest_download_date": "",
-      "total_size_human": "",
+      "crawled_repos": 1,
+      "missing_repos": [],
+      "latest_download_date": "2026-12-09",
+      "total_size_human": "723.2 KiB",
       "stale_repos": [],
       "repos": [
         {
           "repo": "google-deepmind/formal-imo",
           "role": "主仓",
-          "crawled": false,
-          "size_human": "",
-          "download_date": "",
-          "lag_days": null,
+          "crawled": true,
+          "size_human": "723.2 KiB",
+          "download_date": "2026-12-09",
+          "lag_days": -230,
           "url": "https://github.com/google-deepmind/formal-imo"
         }
       ]
@@ -864,35 +709,32 @@
       ]
     },
     "gdm-formal-papers": {
-      "status": "missing",
+      "status": "full",
       "needs_refresh": false,
       "max_lag_days": 0,
       "total_repos": 2,
-      "crawled_repos": 0,
-      "missing_repos": [
-        "google-deepmind/formal-papers",
-        "google-deepmind/formal-papers-2026"
-      ],
-      "latest_download_date": "",
-      "total_size_human": "",
+      "crawled_repos": 2,
+      "missing_repos": [],
+      "latest_download_date": "2026-12-13",
+      "total_size_human": "6.25 GiB",
       "stale_repos": [],
       "repos": [
         {
           "repo": "google-deepmind/formal-papers",
           "role": "主仓",
-          "crawled": false,
-          "size_human": "",
-          "download_date": "",
-          "lag_days": null,
+          "crawled": true,
+          "size_human": "3.49 GiB",
+          "download_date": "2026-12-09",
+          "lag_days": 0,
           "url": "https://github.com/google-deepmind/formal-papers"
         },
         {
           "repo": "google-deepmind/formal-papers-2026",
           "role": "副仓",
-          "crawled": false,
-          "size_human": "",
-          "download_date": "",
-          "lag_days": null,
+          "crawled": true,
+          "size_human": "2.76 GiB",
+          "download_date": "2026-12-13",
+          "lag_days": -4,
           "url": "https://github.com/google-deepmind/formal-papers-2026"
         }
       ]
@@ -1009,21 +851,14 @@
     },
     "mathinc-sphere-packing": {
       "status": "full",
-      "needs_refresh": true,
-      "max_lag_days": 258,
+      "needs_refresh": false,
+      "max_lag_days": 0,
       "total_repos": 2,
       "crawled_repos": 2,
       "missing_repos": [],
-      "latest_download_date": "2026-06-07",
-      "total_size_human": "3.31 MiB",
-      "stale_repos": [
-        {
-          "repo": "thefundamentaltheor3m/Sphere-Packing-Lean",
-          "lag_days": 258,
-          "download_date": "2025-07-23",
-          "url": "https://github.com/thefundamentaltheor3m/Sphere-Packing-Lean"
-        }
-      ],
+      "latest_download_date": "2026-12-13",
+      "total_size_human": "27.30 MiB",
+      "stale_repos": [],
       "repos": [
         {
           "repo": "math-inc/Sphere-Packing-Lean",
@@ -1038,9 +873,9 @@
           "repo": "thefundamentaltheor3m/Sphere-Packing-Lean",
           "role": "上游参考仓",
           "crawled": true,
-          "size_human": "651.9 KiB",
-          "download_date": "2025-07-23",
-          "lag_days": 258,
+          "size_human": "24.63 MiB",
+          "download_date": "2026-12-13",
+          "lag_days": -250,
           "url": "https://github.com/thefundamentaltheor3m/Sphere-Packing-Lean"
         }
       ]
@@ -1136,29 +971,22 @@
     },
     "putnambench": {
       "status": "full",
-      "needs_refresh": true,
-      "max_lag_days": 60,
+      "needs_refresh": false,
+      "max_lag_days": 0,
       "total_repos": 1,
       "crawled_repos": 1,
       "missing_repos": [],
-      "latest_download_date": "2026-09-11",
-      "total_size_human": "1.50 MiB",
-      "stale_repos": [
-        {
-          "repo": "trishullab/PutnamBench",
-          "lag_days": 60,
-          "download_date": "2026-09-11",
-          "url": "https://github.com/trishullab/PutnamBench"
-        }
-      ],
+      "latest_download_date": "2026-12-13",
+      "total_size_human": "7.61 MiB",
+      "stale_repos": [],
       "repos": [
         {
           "repo": "trishullab/PutnamBench",
           "role": "主仓",
           "crawled": true,
-          "size_human": "1.50 MiB",
-          "download_date": "2026-09-11",
-          "lag_days": 60,
+          "size_human": "7.61 MiB",
+          "download_date": "2026-12-13",
+          "lag_days": -33,
           "url": "https://github.com/trishullab/PutnamBench"
         }
       ]
@@ -1237,25 +1065,23 @@
       ]
     },
     "axiom-cfsg": {
-      "status": "missing",
+      "status": "full",
       "needs_refresh": false,
       "max_lag_days": 0,
       "total_repos": 1,
-      "crawled_repos": 0,
-      "missing_repos": [
-        "AxiomMath/CFSG"
-      ],
-      "latest_download_date": "",
-      "total_size_human": "",
+      "crawled_repos": 1,
+      "missing_repos": [],
+      "latest_download_date": "2026-12-09",
+      "total_size_human": "28.07 GiB",
       "stale_repos": [],
       "repos": [
         {
           "repo": "AxiomMath/CFSG",
           "role": "主仓",
-          "crawled": false,
-          "size_human": "",
-          "download_date": "",
-          "lag_days": null,
+          "crawled": true,
+          "size_human": "28.07 GiB",
+          "download_date": "2026-12-09",
+          "lag_days": -7,
           "url": "https://github.com/AxiomMath/CFSG"
         }
       ]
@@ -1283,16 +1109,14 @@
       ]
     },
     "axiom-stacks-erh": {
-      "status": "partial",
+      "status": "full",
       "needs_refresh": false,
       "max_lag_days": 0,
       "total_repos": 3,
-      "crawled_repos": 2,
-      "missing_repos": [
-        "AxiomMath/erh-totally-real"
-      ],
-      "latest_download_date": "2026-12-04",
-      "total_size_human": "1.38 GiB",
+      "crawled_repos": 3,
+      "missing_repos": [],
+      "latest_download_date": "2026-12-09",
+      "total_size_human": "1.48 GiB",
       "stale_repos": [],
       "repos": [
         {
@@ -1307,10 +1131,10 @@
         {
           "repo": "AxiomMath/erh-totally-real",
           "role": "副仓",
-          "crawled": false,
-          "size_human": "",
-          "download_date": "",
-          "lag_days": null,
+          "crawled": true,
+          "size_human": "97.60 MiB",
+          "download_date": "2026-12-09",
+          "lag_days": -4,
           "url": "https://github.com/AxiomMath/erh-totally-real"
         },
         {
@@ -1524,19 +1348,13 @@
     "lean4-agent-skills": {
       "status": "full",
       "needs_refresh": true,
-      "max_lag_days": 383,
+      "max_lag_days": 226,
       "total_repos": 2,
       "crawled_repos": 2,
       "missing_repos": [],
-      "latest_download_date": "2026-03-27",
-      "total_size_human": "146.7 KiB",
+      "latest_download_date": "2026-12-10",
+      "total_size_human": "8.56 MiB",
       "stale_repos": [
-        {
-          "repo": "cameronfreer/lean4-skills",
-          "lag_days": 383,
-          "download_date": "2025-10-21",
-          "url": "https://github.com/cameronfreer/lean4-skills"
-        },
         {
           "repo": "leanprover/skills",
           "lag_days": 226,
@@ -1549,9 +1367,9 @@
           "repo": "cameronfreer/lean4-skills",
           "role": "主仓",
           "crawled": true,
-          "size_human": "123.5 KiB",
-          "download_date": "2025-10-21",
-          "lag_days": 383,
+          "size_human": "8.54 MiB",
+          "download_date": "2026-12-10",
+          "lag_days": -32,
           "url": "https://github.com/cameronfreer/lean4-skills"
         },
         {

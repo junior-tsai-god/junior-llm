@@ -1,4 +1,4 @@
-const ASSET_VERSION = '20261209-3';
+const ASSET_VERSION = '20261214-1';
 const DATA_CSV_URL = `./data/sources.csv?v=${ASSET_VERSION}`;
 const COVERAGE_JSON_URL = `./data/coverage.json?v=${ASSET_VERSION}`;
 const GUIDE_MD_URL = `./data/guide.md?v=${ASSET_VERSION}`;
@@ -1641,7 +1641,7 @@ function updateSummaryCounts() {
   const thirdParty = total - official;
   const starter = state.items.filter((i) => i._isStarter).length;
   const sum = state.coverage?.summary;
-  const snap = state.coverage?.snapshot_date || '2026-12-09 UTC+8';
+  const snap = state.coverage?.snapshot_date || '2026-12-14 UTC+8';
 
   const setTxt = (id, v) => {
     const n = document.getElementById(id);
